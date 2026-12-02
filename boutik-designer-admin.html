@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<title>Boutik Designer — Konsòl</title>
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* 2 Dec 2026 (Jeffery: "make sure Jennifer can easily activate and manage designer boutiques without developer
+   assistance"): the designer boutique of ANY MyPlopPlop shop, from the console. Straight to myplopplop-api with
+   ITS console code (usually the same as this console's), like ajan-admin. Same cleaning as the merchant's editor. */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#0B2E6F;--red:#D21034;--green:#16803A;--ink:#152341;--muted:#5A6B8A;--line:#E2E8F0;--off:#F3F6FB;--gold:#C9A227;--black:#0E0D0B}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--off);color:var(--ink);min-height:100vh}
+button,input,select,textarea{font-family:inherit}
+.flag{height:4px;background:linear-gradient(90deg,var(--navy) 50%,var(--red) 50%)}
+.top{background:var(--black);color:#fff;padding:12px 16px}
+.top b{font-size:1.05rem;color:#E8D48A}.top small{color:#bbb;display:block;font-size:.8rem}
+.w{max-width:760px;margin:0 auto;padding:16px}
+.box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.box h3{font-size:1rem;margin-bottom:6px}
+label{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin:12px 0 4px}
+input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.95rem;background:#fff}
+textarea{min-height:110px;line-height:1.45}
+.btn{min-height:40px;border:0;border-radius:10px;padding:8px 14px;font-weight:800;font-size:.86rem;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.g{background:var(--green)}.btn.k{background:var(--black);color:#E8D48A}.btn.o{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn:disabled{opacity:.55}
+.full{width:100%;margin-top:12px;min-height:48px}
+.hide{display:none}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px;line-height:1.45}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.s{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px;cursor:pointer;background:#fff;width:100%;text-align:left}
+.s img,.s .ph0{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--off);display:grid;place-items:center}
+.s .n{font-weight:800}.s .m{font-size:.8rem;color:var(--muted)}
+.on{background:#E2F4E8;color:#11632C;font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:99px}
+.off{background:#EEF1F6;color:#5A6B8A;font-size:.7rem;font-weight:800;padding:3px 8px;border-radius:99px}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#F0FDF4;border:2px solid #16A34A}
+.tog.x{background:#F8FAFC;border-color:var(--line)}
+.sw{width:58px;height:32px;border-radius:99px;background:#CBD5E1;position:relative;border:0;cursor:pointer;flex:0 0 auto}
+.sw:after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.a{background:#16A34A}.sw.a:after{left:29px}
+.ph{width:96px;height:120px;border-radius:10px;background:var(--off);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;font-size:26px}
+.ph.wide{width:170px;height:100px}
+.ph img{width:100%;height:100%;object-fit:cover}
+.tabs{display:flex;gap:6px;margin-bottom:6px}
+.tabs button{padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:.78rem;cursor:pointer}
+.tabs button.a{background:var(--black);color:#fff;border-color:var(--black)}
+.lp{display:none}.lp.a{display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0}
+.gal div{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--off)}
+.gal img{width:100%;height:100%;object-fit:cover}
+.gal button{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.p{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.p img,.p .ph0{width:52px;height:66px;border-radius:8px;object-fit:cover;background:var(--off)}
+.p .pn{font-weight:800;font-size:.9rem}.p .pm{font-size:.78rem;color:var(--muted)}
+.p .pr{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-top:6px}
+.p .pr select,.p .pr input{min-height:38px;font-size:.85rem;padding:6px 8px}
+.p .pr .btn{min-height:38px;padding:6px 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;font-size:.88rem;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9;max-width:92vw;text-align:center}
+.toast.v{opacity:1}
+.steps{font-size:.86rem;line-height:1.6;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<div class="top"><b>✨ Boutik Designer</b><small>Konsòl HaitiBiznis · MyPlopPlop</small></div>
+<div class="w">
+  <div class="box" id="gate">
+    <h3>Kòd konsòl MyPlopPlop la</h3>
+    <p class="hint">Menm kòd ou itilize nan "Apwouve ajan yo" / "Machann MyPlopPlop".</p>
+    <input id="pin" type="password" autocomplete="off" style="margin-top:10px">
+    <button class="btn full" id="open">Louvri</button>
+    <p class="hint" id="gateMsg"></p>
+  </div>
+
+  <div id="main" class="hide">
+    <div class="box">
+      <h3>1. Chwazi magazen an</h3>
+      <div class="row" style="margin-top:6px"><input id="q" placeholder="Non magazen an (egz. Zeelee)" style="flex:1"><button class="btn" id="find">🔎 Chèche</button></div>
+      <p class="hint">San rechèch: lis boutik designer ki deja AKTIVE yo. Magazen an dwe deja kreye sou MyPlopPlop (machann nan enskri, oswa ou enskri l).</p>
+      <div id="list"></div>
+    </div>
+
+    <div id="ed" class="hide">
+      <div class="box">
+        <div class="row" style="justify-content:space-between"><h3 id="sName"></h3><a class="btn o" id="view" target="_blank" rel="noopener">👁 Wè boutik la</a></div>
+        <div class="tog x" id="tog" style="margin-top:10px"><div><b id="togT"></b><div class="hint" id="togS"></div></div><button class="sw" id="sw" aria-label="on/off"></button></div>
+      </div>
+      <div class="box">
+        <h3>2. Designer a</h3>
+        <label>Non designer a</label><input id="dName" maxlength="80">
+        <label>Pòtrè</label><div class="row"><span id="pPrev"></span><button class="btn" type="button" id="pPick">Chwazi foto</button><button class="btn o" type="button" id="pClr">Retire</button><input type="file" accept="image/*" id="pFile" class="hide"></div>
+        <label>Gwo foto anlè a (couverture)</label><div class="row"><span id="cPrev"></span><button class="btn" type="button" id="cPick">Chwazi foto</button><button class="btn o" type="button" id="cClr">Retire</button><input type="file" accept="image/*" id="cFile" class="hide"></div>
+        <label>Fraz kout (slogan)</label><div id="tagBox"></div>
+        <label>Biyografi / istwa</label><div id="bioBox"></div>
+        <p class="hint">Kite yon liy vid ant chak paragraf. Si yon lang vid, paj la montre yon lòt lang.</p>
+        <label>Reyalizasyon (youn pa liy)</label><textarea id="dAch"></textarea>
+      </div>
+      <div class="box">
+        <h3>3. Videyo ak lookbook</h3>
+        <label>Videyo (youn pa liy: lyen | tit)</label><textarea id="dVid" placeholder="https://www.tiktok.com/@zeelee/video/123 | Defile Nwèl"></textarea>
+        <p class="hint">TikTok, YouTube, Facebook, Instagram oswa Vimeo. Lyen an dwe kòmanse ak https://</p>
+        <label>Lookbook (jiska 10 foto)</label><div class="gal" id="gal"></div>
+        <button class="btn" type="button" id="gPick">+ Ajoute foto</button><input type="file" accept="image/*" multiple id="gFile" class="hide">
+      </div>
+      <div class="box">
+        <h3>4. Kontak ak koulè</h3>
+        <label>WhatsApp pou kesyon sou tay / kòmand espesyal</label><input id="dWa" inputmode="tel"><p class="hint">Si vid, paj la itilize telefòn magazen an.</p>
+        <label>Koulè mak la</label><input type="color" id="dAcc" style="width:70px;padding:2px">
+      </div>
+      <button class="btn k full" id="save">💾 Anrejistre boutik la</button>
+      <div class="box" style="margin-top:14px">
+        <h3>5. Koleksyon yo (badj pwodwi yo)</h3>
+        <p class="hint">Pou chak pwodwi: chwazi yon badj epi ekri non koleksyon an, apre sa peze ✓. Foto ak pri pwodwi yo, se nan kont machann nan (Pwodwi → Modifye).</p>
+        <div id="prods"></div>
+      </div>
+    </div>
+    <details class="box"><summary style="font-weight:800;cursor:pointer">❓ Kòman sa mache</summary>
+      <ol class="steps" style="margin-top:8px">
+        <li>Chèche magazen an, peze sou li.</li>
+        <li>Ranpli designer a, foto yo, biyografi a, videyo yo, lookbook la → "💾 Anrejistre".</li>
+        <li>Mete bouton an sou AKTIVE. Depi lè sa a, lyen nòmal magazen an ak QR li louvri boutik prestij la.</li>
+        <li>Mete badj ("Nouvo koleksyon", "Edisyon limite", "Pyès inik") ak non koleksyon an sou pwodwi yo.</li>
+        <li>Pou retire l: mete bouton an sou PA AKTIVE. Anyen pa efase, magazen an tounen nòmal.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+'use strict';
+var MP = 'https://myplopplop-api.onrender.com', SITE = 'https://myplopplop.com';
+var pin = '', S = null, D = {}, cover = '', portrait = '', gallery = [];
+function $(id) { return document.getElementById(id); }
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function toast(m) { var t = $('toast'); t.textContent = m; t.classList.add('v'); clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('v'); }, 2800); }
+function req(method, path, body) {
+  var o = { method: method, headers: { 'x-admin-pin': pin } };
+  if (body !== undefined) { o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
+  return fetch(MP + '/api/admin-pin' + path, o).then(function (r) {
+    if (r.status === 403 || r.status === 401) { var e = new Error('Kòd konsòl la pa bon.'); e.pin = true; throw e; }
+    return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('Erè ' + r.status)); return d; });
+  });
+}
+try { var sp = sessionStorage.getItem('hb_mpp_pin') || sessionStorage.getItem('hb_console_pin'); if (sp) $('pin').value = sp; } catch (e) {}
+$('open').onclick = function () {
+  pin = $('pin').value.trim(); if (!pin) return;
+  $('open').disabled = true; $('gateMsg').textContent = 'Ap louvri… (premye fwa a ka pran 1 minit)';
+  list('').then(function () { $('gate').classList.add('hide'); $('main').classList.remove('hide'); try { sessionStorage.setItem('hb_mpp_pin', pin); } catch (e) {} })
+    .catch(function (e) { $('gateMsg').textContent = e.message; }).then(function () { $('open').disabled = false; });
+};
+$('pin').onkeydown = function (e) { if (e.key === 'Enter') $('open').click(); };
+function list(q) {
+  return req('GET', '/designer/stores?search=' + encodeURIComponent(q)).then(function (d) {
+    var rows = d.stores || [];
+    $('list').innerHTML = rows.length ? rows.map(function (s) {
+      var on = s.designer && s.designer.enabled;
+      return '<button class="s" data-id="' + esc(s._id) + '">' + (s.logo && /^(https:|data:image\/)/.test(s.logo) ? '<img src="' + esc(s.logo) + '" alt="">' : '<span class="ph0">🏪</span>') +
+        '<span style="flex:1"><span class="n">' + esc(s.name) + '</span><br><span class="m">' + esc((s.owner && s.owner.name) || '') + ' · ' + esc(s.status) + '</span></span>' +
+        '<span class="' + (on ? 'on">AKTIVE' : 'off">PA AKTIVE') + '</span></button>';
+    }).join('') : '<p class="hint" style="margin-top:10px">' + (q ? 'Okenn magazen pa jwenn.' : 'Poko gen boutik designer aktive. Chèche yon magazen pa non l.') + '</p>';
+  });
+}
+$('find').onclick = function () { list($('q').value.trim()).catch(function (e) { toast(e.message); }); };
+$('q').onkeydown = function (e) { if (e.key === 'Enter') $('find').click(); };
+$('list').onclick = function (e) { var b = e.target.closest('[data-id]'); if (b) openStore(b.getAttribute('data-id')); };
+
+function ph(src, wide) { return '<span class="ph' + (wide ? ' wide' : '') + '">' + (src ? '<img src="' + esc(src) + '" alt="">' : '🖼️') + '</span>'; }
+function tabs(id, obj, max, ta) {
+  return '<div class="tabs" data-tabs="' + id + '">' + ['kr', 'fr', 'en'].map(function (l, i) { return '<button type="button" data-t="' + l + '"' + (i ? '' : ' class="a"') + '>' + l.toUpperCase() + '</button>'; }).join('') + '</div>' +
+    ['kr', 'fr', 'en'].map(function (l, i) { var v = esc((obj && obj[l]) || '');
+      return '<div class="lp' + (i ? '' : ' a') + '" data-lp="' + id + '-' + l + '">' + (ta ? '<textarea id="' + id + '_' + l + '" maxlength="' + max + '" style="min-height:160px">' + v + '</textarea>' : '<input id="' + id + '_' + l + '" maxlength="' + max + '" value="' + v + '">') + '</div>'; }).join('');
+}
+function galHTML() { return gallery.map(function (g, i) { return '<div><img src="' + esc(g) + '" alt=""><button type="button" data-rm="' + i + '">✕</button></div>'; }).join(''); }
+function togUI() {
+  var on = !!D.enabled; $('sw').classList.toggle('a', on); $('tog').classList.toggle('x', !on);
+  $('togT').textContent = on ? '✅ Boutik Designer AKTIVE' : 'Boutik Designer PA AKTIVE';
+  $('togS').textContent = on ? 'Lyen magazen an ak QR li louvri boutik prestij la.' : 'Kliyan yo wè paj magazen nòmal la.';
+}
+function openStore(id) {
+  req('GET', '/designer/stores/' + encodeURIComponent(id)).then(function (d) {
+    S = d.store; D = S.designer || {}; cover = S.coverImage || ''; portrait = D.portrait || ''; gallery = (D.gallery || []).slice();
+    $('sName').textContent = S.name; $('view').href = SITE + '/boutique.html?slug=' + encodeURIComponent(S.slug || '');
+    $('dName').value = D.name || ''; $('pPrev').innerHTML = ph(portrait); $('cPrev').innerHTML = ph(cover, 1);
+    $('tagBox').innerHTML = tabs('tag', D.tagline, 140); $('bioBox').innerHTML = tabs('bio', D.bio, 4000, 1);
+    $('dAch').value = (D.achievements || []).join('\n');
+    $('dVid').value = (D.videos || []).map(function (v) { return v.url + (v.title ? ' | ' + v.title : ''); }).join('\n');
+    $('gal').innerHTML = galHTML(); $('dWa').value = D.whatsapp || ''; $('dAcc').value = D.accent || '#C9A227';
+    togUI(); prods(d.products || []);
+    $('ed').classList.remove('hide'); $('ed').scrollIntoView({ behavior: 'smooth' });
+  }).catch(function (e) { toast(e.message); });
+}
+var BADGE = [['', '— Okenn badj —'], ['new', 'Nouvo koleksyon'], ['limited', 'Edisyon limite'], ['unique', 'Pyès inik']];
+function prods(ps) {
+  $('prods').innerHTML = ps.length ? ps.map(function (p) {
+    return '<div class="p">' + (p.image && /^(https:|data:image\/)/.test(p.image) ? '<img src="' + esc(p.image) + '" alt="">' : '<span class="ph0"></span>') +
+      '<div><div class="pn">' + esc(p.name) + '</div><div class="pm">' + esc(Math.round(p.price || 0)) + ' HTG · ' + esc(p.photos) + ' foto' + (p.inStock ? '' : ' · Epuize') + '</div>' +
+      '<div class="pr" data-p="' + esc(p._id) + '"><select>' + BADGE.map(function (b) { return '<option value="' + b[0] + '"' + (b[0] === p.badge ? ' selected' : '') + '>' + b[1] + '</option>'; }).join('') + '</select>' +
+      '<input maxlength="60" placeholder="Koleksyon (egz. Nwèl 2026)" value="' + esc(p.collection) + '"><button class="btn g" type="button">✓</button></div></div></div>';
+  }).join('') : '<p class="hint">Magazen sa a poko gen pwodwi.</p>';
+}
+$('prods').onclick = function (e) {
+  var b = e.target.closest('.pr .btn'); if (!b) return; var row = b.parentNode; b.disabled = true;
+  req('PUT', '/designer/products/' + encodeURIComponent(row.getAttribute('data-p')), { badge: row.querySelector('select').value, collection: row.querySelector('input').value.trim() })
+    .then(function () { toast('Pwodwi a anrejistre ✓'); }).catch(function (x) { toast(x.message); }).then(function () { b.disabled = false; });
+};
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-tabs] [data-t]'); if (!b) return; var bar = b.parentNode, id = bar.getAttribute('data-tabs');
+  bar.querySelectorAll('button').forEach(function (x) { x.classList.toggle('a', x === b); });
+  ['kr', 'fr', 'en'].forEach(function (l) { document.querySelector('[data-lp="' + id + '-' + l + '"]').classList.toggle('a', l === b.getAttribute('data-t')); });
+});
+/* phone photos → max px, JPEG, under ~380 KB (the server refuses bigger pictures) */
+function shrink(file, maxPx) {
+  return new Promise(function (ok, ko) {
+    if (!/^image\//.test(file.type)) return ko(new Error('Se pa yon foto.'));
+    var r = new FileReader(); r.onerror = function () { ko(new Error('Foto a pa li.')); };
+    r.onload = function () { var im = new Image(); im.onerror = function () { ko(new Error('Foto a pa li.')); };
+      im.onload = function () { var k = Math.min(1, maxPx / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        var q = 0.85, u = c.toDataURL('image/jpeg', q); while (u.length > 380000 && q > 0.4) { q -= 0.1; u = c.toDataURL('image/jpeg', q); }
+        u.length > 380000 ? ko(new Error('Foto a twò lou.')) : ok(u); };
+      im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+function pick(inp, maxPx, done) { var f = $(inp); f.onchange = function () { var fs = Array.prototype.slice.call(f.files || []); f.value = ''; fs.forEach(function (x) { shrink(x, maxPx).then(done).catch(function (e) { toast(e.message); }); }); }; f.click(); }
+$('pPick').onclick = function () { pick('pFile', 900, function (u) { portrait = u; $('pPrev').innerHTML = ph(u); }); };
+$('pClr').onclick = function () { portrait = ''; $('pPrev').innerHTML = ph(''); };
+$('cPick').onclick = function () { pick('cFile', 1200, function (u) { cover = u; $('cPrev').innerHTML = ph(u, 1); }); };
+$('cClr').onclick = function () { cover = ''; $('cPrev').innerHTML = ph('', 1); };
+$('gPick').onclick = function () { if (gallery.length >= 10) return toast('Maksimòm 10 foto'); pick('gFile', 1000, function (u) { if (gallery.length < 10) { gallery.push(u); $('gal').innerHTML = galHTML(); } }); };
+$('gal').onclick = function (e) { var b = e.target.closest('[data-rm]'); if (!b) return; gallery.splice(+b.getAttribute('data-rm'), 1); this.innerHTML = galHTML(); };
+function v(id) { var e = $(id); return e ? e.value : ''; }
+function collect(enabled) {
+  return { enabled: enabled, name: v('dName'), portrait: portrait,
+    tagline: { kr: v('tag_kr'), fr: v('tag_fr'), en: v('tag_en') }, bio: { kr: v('bio_kr'), fr: v('bio_fr'), en: v('bio_en') },
+    achievements: v('dAch').split('\n').map(function (x) { return x.trim(); }).filter(Boolean),
+    videos: v('dVid').split('\n').map(function (x) { var p = x.split('|'); return { url: (p[0] || '').trim(), title: p.slice(1).join('|').trim() }; }).filter(function (x) { return x.url; }),
+    gallery: gallery, whatsapp: v('dWa'), accent: v('dAcc') };
+}
+function put(enabled, btn) {
+  if (btn) btn.disabled = true;
+  return req('PUT', '/designer/stores/' + encodeURIComponent(S._id), { designer: collect(enabled), coverImage: cover }).then(function (d) {
+    D = d.designer || {}; togUI(); var bad = (collect(enabled).videos.length - (D.videos || []).length);
+    toast('Anrejistre ✓' + (bad > 0 ? ' · ' + bad + ' lyen videyo pa bon (bezwen https://)' : ''));
+  }).catch(function (e) { toast(e.message); }).then(function () { if (btn) btn.disabled = false; });
+}
+$('save').onclick = function () { put(!!D.enabled, this); };
+$('sw').onclick = function () { put(!D.enabled, this); };
+})();
+</script>
+</body>
+</html>
