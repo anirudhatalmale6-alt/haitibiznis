@@ -187,7 +187,7 @@ function loadExams(){
         + (r.seconds != null ? ' · ' + Math.round(r.seconds / 60) + ' min' : '') + (r.timedOut ? ' · ⏰ tan fini' : '')
         + (r.cert ? ' · 🎓 ' + esc(r.cert) : '') + (r.mode === 'offline' ? ' · 📴 voye pita (san entènèt), san sètifika' : '') + '</div>'
         /* 10 Nov 2026 (OPTION A): payment and certification status */
-        + '<div class="meta" style="margin-top:2px">' + (r.paidNow ? '<b style="color:#11632C">💳 PEYE</b>' + (r.seat ? ' (' + (r.seat.source === 'manual' ? 'manyèl: ' + esc(r.seat.note) : 'tikè ' + esc(r.seat.ticketRef)) + ')' : '') : '<b style="color:#A30F27">💳 PA PEYE</b>')
+        + '<div class="meta" style="margin-top:2px">' + (r.paidNow ? (r.seat && r.seat.source === 'free' ? '<b style="color:#1D4ED8">🎓 GRATIS · ' + esc(r.seat.partner) + '</b>' : '<b style="color:#11632C">💳 PEYE</b>' + (r.seat ? ' (' + (r.seat.source === 'manual' ? 'manyèl: ' + esc(r.seat.note) : 'tikè ' + esc(r.seat.ticketRef)) + ')' : '')) : '<b style="color:#A30F27">💳 PA PEYE</b>')
         + (r.badge ? ' · Badj: <b>' + ({ pending: 'AN ATANT', active: 'AKTIF', suspended: 'SISPANN', revoked: 'ANILE', expired: 'EKSPIRE', none: 'PA ANREJISTRE' }[r.badge] || esc(r.badge)) + '</b>' : '') + '</div></div>';
     }).join('');
     document.querySelectorAll('[data-exf]').forEach(function(b){ b.onclick = function(){ exFilter = b.getAttribute('data-exf'); loadExams(); }; });
@@ -247,14 +247,23 @@ function drawSeats(){
   var en = (d.enrollments || []).filter(function(e){ return hit(e.name, e.phone, e.ticketRef, e.buyerName, e.note); });
   h += '<div class="box"><b>👥 Elèv ki gen plas (' + act.length + ')</b>'
     + (en.length ? en.map(function(e, k){
-        return '<div style="border-top:1px solid var(--line);padding:8px 0;' + (e.status === 'released' ? 'opacity:.55' : '') + '"><div><b>' + esc(e.name || '(poko pase egzamen)') + '</b> · ☎ ' + esc(e.phone || e.phoneKey) + (e.status === 'released' ? ' · <b>LIBERE</b>' : e.refunded ? ' · <b style="color:#A30F27">💳 TIKÈ A RANBOUSE: pa peye ankò</b>' : ' · <b style="color:#11632C">💳 PEYE</b>') + '</div>'
-          + '<div class="meta">' + (e.source === 'manual' ? 'Peman manyèl: ' + esc(e.note) : 'Tikè ' + esc(e.ticketRef) + ' · achtè: ' + esc(e.buyerName) + ' ☎ ' + esc(e.buyerPhone)) + ' · pa ' + esc(e.by) + ' ' + esc(fmtDT(e.createdAt))
+        return '<div style="border-top:1px solid var(--line);padding:8px 0;' + (e.status === 'released' ? 'opacity:.55' : '') + '"><div><b>' + esc(e.name || '(poko pase egzamen)') + '</b> · ☎ ' + esc(e.phone || e.phoneKey) + (e.status === 'released' ? ' · <b>LIBERE</b>' : e.refunded ? ' · <b style="color:#A30F27">💳 TIKÈ A RANBOUSE: pa peye ankò</b>' : e.source === 'free' ? ' · <b style="color:#1D4ED8">🎓 GRATIS · ' + esc(e.partner) + '</b>' : ' · <b style="color:#11632C">💳 PEYE</b>') + '</div>'
+          + '<div class="meta">' + (e.source === 'free' ? 'Plas GRATIS (pa yon peman) · ' + esc(e.partner) + ' · ' + esc(e.freeDate) + ' · apwouve pa ' + esc(e.approvedBy) : e.source === 'manual' ? 'Peman manyèl: ' + esc(e.note) : 'Tikè ' + esc(e.ticketRef) + ' · achtè: ' + esc(e.buyerName) + ' ☎ ' + esc(e.buyerPhone)) + ' · pa ' + esc(e.by) + ' ' + esc(fmtDT(e.createdAt))
           + (e.nameDiffers ? '<br><b style="color:#8A5A00">⚠ Non elèv la diferan de non achtè a: verifye si se yon kado oswa peman yon lòt moun.</b>' : '')
           + (e.history && e.history.length > 1 ? '<br><small>' + e.history.map(function(x){ return esc(fmtDT(x.at)) + ' ' + esc(x.action) + (x.note ? ': ' + esc(x.note) : '') + (x.by ? ' (' + esc(x.by) + ')' : ''); }).join('<br>') + '</small>' : '') + '</div>'
           + (e.status === 'active' ? '<div class="acts"><button class="btn o" data-en="' + k + '" data-ea="edit">✏️ Korije non / telefòn</button><button class="btn gr" data-en="' + k + '" data-ea="release">🔓 Libere plas la</button></div>'
             + '<div class="edit" id="enf' + k + '"><div class="grid2"><div><label>Non elèv la</label><input data-f="name" value="' + esc(e.name) + '"></div><div><label>Telefòn</label><input data-f="phone" value="' + esc(e.phone) + '"></div></div><button class="btn full" data-ensave="' + k + '">Anrejistre</button></div>' : '')
           + '<div class="msg" id="enm' + k + '"></div></div>';
       }).join('') : '<div class="meta">Pa gen elèv' + (q ? ' pou rechèch sa a' : ' pou kounye a') + '.</div>') + '</div>';
+  /* 6 Dec 2026 (Jeffery, Option B): FREE seats for a partner training, many students at once */
+  var today = new Date(Date.now() - 5 * 3600000).toISOString().slice(0, 10);
+  h += '<div class="box" style="border:2px solid #1D4ED8"><b>🎓 Plas GRATIS · Fòmasyon patnè (anpil elèv yon sèl kou)</b>'
+    + '<div class="meta">Pou yon fòmasyon GRATIS ak yon patnè (egz: StarFlex). Chak elèv ka pase egzamen ofisyèl la epi jwenn sètifika ak badj li si li pase. Plas sa yo make GRATIS, yo PA janm konte kòm lajan ki antre.</div>'
+    + '<div class="grid2"><div><label>Patnè a</label><input id="fPartner" placeholder="StarFlex"></div><div><label>Dat fòmasyon an</label><input id="fDate" type="date" value="' + today + '"></div></div>'
+    + '<label>Administratè ki apwouve l</label><input id="fApprover" placeholder="Jeffery">'
+    + '<label>Elèv yo: yon elèv pa liy, NON + TELEFÒN</label><textarea id="fList" rows="8" placeholder="Marie Jean 3700 1122&#10;Pierre Louis, 4611-2233&#10;Rose Joseph +509 3456 7890" style="width:100%;min-height:150px;font-family:inherit;font-size:.95rem;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px"></textarea>'
+    + '<div class="meta" id="fCount"></div>'
+    + '<button class="btn full" id="fAdd" style="background:#1D4ED8">🎓 Anrejistre plas gratis yo</button><div class="msg" id="fMsg"></div><div id="fRes"></div></div>';
   /* manual */
   h += '<div class="box"><b>➕ Peman ki fèt yon lòt jan</b><div class="meta">Kach, MonCash dirèk, elatriye. Sèlman si ou VERIFYE lajan an rive. Ekri kijan ak kilè (referans).</div><div class="grid2">'
     + '<div><label>Telefòn elèv la</label><input id="mPhone" inputmode="tel" placeholder="+509 ..."></div><div><label>Non konplè elèv la</label><input id="mName"></div></div>'
@@ -290,6 +299,35 @@ function drawSeats(){
     if (!confirm('Ou VERIFYE ' + (body.name || '') + ' peye fòmasyon an?\n' + body.note)) return;
     req('POST', '/api/academy/admin/enrollments', body).then(function(){ m.className = 'msg ok'; m.textContent = '✅ Peman an anrejistre: ' + body.name + ' ka pase egzamen ofisyèl la.'; setTimeout(loadSeats, 1200); })
       .catch(function(e){ m.className = 'msg err'; m.textContent = seatErr(e); }); };
+  /* FREE partner seats: one line = one student. The phone is the LAST group of digits on the line, the name is the rest. */
+  function parseFree(){
+    return String($('fList').value || '').split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean).map(function(l){
+      var m = l.match(/(\+?\s*(?:509[\s.-]*)?\d[\d\s.-]{6,}\d)\s*$/);
+      var phone = m ? m[1].replace(/[^\d+]/g, '') : '';
+      var name = (m ? l.slice(0, m.index) : l).replace(/[,;:\t]+\s*$/, '').replace(/\s+/g, ' ').trim();
+      return { name: name, phone: phone, line: l };
+    });
+  }
+  function countFree(){ var L = parseFree(), ok = L.filter(function(x){ return x.name.length >= 3 && x.phone.replace(/\D/g, '').length >= 8; }).length;
+    $('fCount').textContent = L.length ? (ok + ' elèv pare' + (L.length - ok ? ' · ' + (L.length - ok) + ' liy pa bon (non + telefòn 8 chif)' : '')) : ''; }
+  $('fList').addEventListener('input', countFree);
+  var FREE_RES = { added: '✅ Plas gratis bay', already_enrolled: '⚠ Telefòn sa a deja gen yon plas', bad_name: '❌ Non an manke', bad_phone: '❌ Telefòn nan pa bon (8 chif)', duplicate_line: '❌ Menm telefòn 2 fwa nan lis la', error: '❌ Erè, eseye ankò' };
+  $('fAdd').onclick = function(){ var m = $('fMsg'), who = by(m); if (!who) return;
+    var partner = $('fPartner').value.trim(), approvedBy = $('fApprover').value.trim(), date = $('fDate').value, L = parseFree();
+    if (partner.length < 2){ m.className = 'msg err'; m.textContent = 'Ekri non patnè a (egz: StarFlex).'; return; }
+    if (approvedBy.length < 2){ m.className = 'msg err'; m.textContent = 'Ekri non administratè ki apwouve l la.'; return; }
+    if (!L.length){ m.className = 'msg err'; m.textContent = 'Mete lis elèv yo (yon elèv pa liy).'; return; }
+    if (!confirm('Bay ' + L.length + ' elèv plas GRATIS pou fòmasyon ' + partner + ' (' + date + '), apwouve pa ' + approvedBy + '?\n\nYo p ap konte kòm peman.')) return;
+    var btn = this; btn.disabled = true; m.className = 'msg'; m.textContent = 'Ap anrejistre…';
+    req('POST', '/api/academy/admin/enrollments/free-bulk', { by: who, partner: partner, approvedBy: approvedBy, date: date, students: L.map(function(x){ return { name: x.name, phone: x.phone }; }) })
+      .then(function(d){
+        m.className = 'msg ok'; m.textContent = '✅ ' + d.added + ' / ' + d.results.length + ' elèv gen plas GRATIS kounye a. Yo ka pase egzamen ofisyèl la ak MENM nimewo sa yo.';
+        $('fRes').innerHTML = d.results.map(function(r){ return '<div class="meta" style="border-top:1px solid var(--line);padding:5px 0">' + esc(FREE_RES[r.result] || r.result) + ' · <b>' + esc(r.name || '—') + '</b> ☎ ' + esc(r.phone || '—')
+          + (r.result === 'already_enrolled' && r.seatName ? ' (plas: ' + esc(r.seatName) + (r.seat === 'free' ? ', gratis' : ', peye') + ')' : '') + '</div>'; }).join('');
+        if (d.added) { $('fList').value = ''; countFree(); setTimeout(loadSeats, 4000); }
+      })
+      .catch(function(e){ m.className = 'msg err'; m.textContent = (e && e.message === 'partner_required') ? 'Ekri non patnè a.' : (e && e.message === 'approver_required') ? 'Ekri non administratè a.' : seatErr(e); })
+      .then(function(){ btn.disabled = false; }); };
 }
 /* ═══ 11 Nov 2026 (Jeffery, approved): 🔔 NEW PAYMENTS ════════════════════════
    Each training payment CONFIRMED since the last "✓ Mwen wè yo": student, WhatsApp number, paid, can take the exam,

@@ -329,6 +329,7 @@ t_save_hint:"Peze sou sètifika a epi kenbe l pou anrejistre l nan telefòn ou. 
  t_enroll:"Enskri pou Fòmasyon Sètifye — 1,000 GDES", t_enroll_link:"🎓 Enskri pou Fòmasyon Sètifye — 1,000 GDES →",
  t_getcert:"📜 Mwen te deja pase: jwenn sètifika mwen",
  pay_ok:"✅ Peman Fòmasyon an konfime pou nimewo sa a.",
+ pay_free:"✅ Plas GRATIS konfime pou nimewo sa a ({p}). Ou ka pase egzamen ofisyèl la.",
  pay_none:"Nou pa jwenn peman Fòmasyon LajanMaker (1,000 GDES) pou nimewo sa a. Leson yo ak Pratik la gratis; egzamen ofisyèl la, sètifika a ak badj Ajan an se pou elèv ki peye fòmasyon an. Tape nimewo ou te itilize pou achte tikè a.",
  pay_pending:"⏳ Peman ou an kous. Tann kèk minit epi eseye ankò.",
  e_closed:"Egzamen ofisyèl la poko louvri. Fòmatè a ap ba ou kòd la nan fòmasyon an.",
@@ -387,6 +388,7 @@ t_save_hint:"Appuyez longuement sur le certificat pour l'enregistrer. Si vous av
  t_enroll:"Inscrivez-vous à la Formation Certifiée — 1 000 GDES", t_enroll_link:"🎓 Inscrivez-vous à la Formation Certifiée — 1 000 GDES →",
  t_getcert:"📜 J'ai déjà réussi : récupérer mon certificat",
  pay_ok:"✅ Paiement de la Formation confirmé pour ce numéro.",
+ pay_free:"✅ Place GRATUITE confirmée pour ce numéro ({p}). Vous pouvez passer l'examen officiel.",
  pay_none:"Aucun paiement de la Formation LajanMaker (1 000 GDES) trouvé pour ce numéro. Les leçons et l'entraînement sont gratuits ; l'examen officiel, le certificat et le badge Ajan sont réservés aux élèves qui ont payé la formation. Utilisez le numéro avec lequel vous avez acheté le billet.",
  pay_pending:"⏳ Votre paiement est en cours. Attendez quelques minutes et réessayez.",
  e_closed:"L'examen officiel n'est pas encore ouvert. Le formateur vous donnera le code pendant la formation.",
@@ -824,7 +826,7 @@ function checkPay(){
   var k = dg + '|' + $('fName').value.trim(); if (k === payLast) return; payLast = k;
   apost('/eligibility', { phone: phone, name: $('fName').value.trim() }, 15000).then(function(r){
     var s = r.d && r.d.state;
-    if (s === 'paid' || s === 'payable'){ box.className = 'paystat ok'; box.textContent = t('pay_ok'); $('btnEnroll').classList.add('hidden'); }
+    if (s === 'paid' || s === 'payable'){ box.className = 'paystat ok'; box.textContent = (r.d && r.d.free) ? t('pay_free').replace('{p}', r.d.partner || 'patnè') : t('pay_ok'); $('btnEnroll').classList.add('hidden'); }
     else if (s === 'name_mismatch'){ box.className = 'paystat no'; box.textContent = t('e_mismatch'); $('btnEnroll').classList.add('hidden'); }
     else if (s === 'pending'){ box.className = 'paystat no'; box.textContent = t('pay_pending'); $('btnEnroll').classList.add('hidden'); }
     else if (s === 'none'){ box.className = 'paystat no'; box.textContent = t('pay_none'); $('btnEnroll').classList.remove('hidden'); }
