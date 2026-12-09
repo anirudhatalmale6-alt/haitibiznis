@@ -106,6 +106,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <button data-s="refunds">💸 Ranbousman</button>
       <button data-s="oavct">📄 OAVCT</button>
       <button data-s="train">🎓 Fòmasyon 30%</button>
+      <button data-s="tike">🎟️ Tikè Lakay</button>
     </div>
     <div class="counts" id="counts"></div>
     <div id="kolAlert"></div>
@@ -150,6 +151,10 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     engine_unavailable: 'Sistèm Ajan an ap reveye. Eseye ankò nan yon minit.', not_found: 'Chofè a pa jwenn.',
     not_training: 'Se sèlman yon evènman Fòmasyon ki ka gen 30%.', htg_only: 'Fòmasyon an dwe vann an HTG.', nothing_to_change: 'Pa gen anyen pou chanje.',
     ticket_not_found: 'Tikè sa a pa egziste. Tcheke nimewo a (TL-…).', not_paid: 'Tikè sa a pa t peye: pa gen anyen pou ranbouse.',
+    method_required: 'Chwazi kijan lajan an te voye (Zelle, bank…).', bad_amount: 'Mete yon montan valab.', date_required: 'Mete dat peman an.',
+    reference_required: 'Mete referans konfimasyon an (Zelle / bank) pou yon peman ki fèt.', bad_url: 'Lyen an pa valab (li dwe kòmanse ak https://).',
+    link_required: 'Mete lyen afilye a anvan w limen patnè a.', category_required: 'Chwazi omwen yon kategori.', partner_name_required: 'Mete non patnè a.',
+    key_required: 'Mete non patnè a.', name_required: 'Mete non ou nan konsòl la.',
     name_and_docs_required: 'Chwazi dokiman pou korije a.', name_and_date_required: 'Mete yon dat valab.', too_large: 'Foto a twò gwo.'
   };
   function req(method, path, body){
@@ -178,7 +183,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       document.querySelectorAll('#tabs button').forEach(function(x){ x.classList.toggle('on', x === b); });
       cur = b.getAttribute('data-s'); $('list').innerHTML = '<div class="box">Ap chaje…</div>';
       $('fbar').classList.toggle('hide', cur !== 'list');
-      (cur === 'stats' ? loadStats() : cur === 'refunds' ? loadRefunds() : cur === 'oavct' ? loadOavct() : cur === 'train' ? loadTrain() : load()).catch(function(e){ $('list').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
+      (cur === 'stats' ? loadStats() : cur === 'refunds' ? loadRefunds() : cur === 'oavct' ? loadOavct() : cur === 'train' ? loadTrain() : cur === 'tike' ? loadTike() : load()).catch(function(e){ $('list').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
     };
   });
 
@@ -842,6 +847,112 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         $('trSh' + i).onclick = function(){ set({ sharing: !e.koutyeEnabled }, (e.koutyeEnabled ? 'Etenn' : 'Limen') + ' pataj Ajan pou "' + e.title + '"?', this); };
         $('trLs' + i).onclick = function(){ var box = $('trL' + i); if (box.innerHTML) { box.innerHTML = ''; return; } trainSales(e._id, box); };
         if ($('trAj' + i)) $('trAj' + i).onclick = function(){ var box = $('trAjL' + i); if (box.innerHTML) { box.innerHTML = ''; return; } notifyAjan(e, box); };
+      });
+    });
+  }
+
+
+  /* ═══ Dec 2026 (Tikè Lakay USA). Jeffery: "Jennifer must be able to add, update, activate, or deactivate affiliate links
+     independently. Include click tracking..." and "Zelle and bank payouts will be manual. Jennifer should be able to
+     record the payout amount, status, date, and confirmation reference in her existing console."
+     PARTNERS: a partner shows on tikelakay.com (homepage tile + event/ticket pages abroad) only while it is ON with a link.
+     PAYOUTS: what each organizer is owed (ticket prices, after any Ajan 30%) and what has been recorded as sent. */
+  var PCAT = { hotels: '🏨 Otèl', travel: '✈️ Vwayaj', rides: '🚗 Transpò', dining: '🍽️ Restoran', experiences: '🧭 Aktivite', entertainment: '🎤 Konsè/Espò', training: '🎓 Kou sou entènèt', shopping: '🛍️ Makèt', car_rental: '🚙 Lwe machin' };
+  function m2(n, c){ return (c === 'USD' ? 'USD ' : 'HTG ') + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: c === 'USD' ? 2 : 0, maximumFractionDigits: 2 }); }
+  function loadTike(){
+    $('counts').textContent = '';
+    $('list').innerHTML = '<h3 style="margin:6px 0">🤝 Patnè afilye (Expedia, Uber…)</h3><div id="tkP"><div class="box">Ap chaje…</div></div>' +
+      '<h3 style="margin:22px 0 6px">💸 Peman òganizatè yo</h3><div id="tkPay"><div class="box">Ap chaje…</div></div>';
+    loadPayouts().catch(function(e){ $('tkPay').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
+    return loadPartners();
+  }
+  function loadPartners(){
+    return req('GET', '/api/partners/admin').then(function(d){
+      var rows = d.partners || [], cats = d.categories || Object.keys(PCAT);
+      var on = rows.filter(function(p){ return p.active && p.url; }).length;
+      function catBoxes(sel, pre){ return cats.map(function(c){ return '<label style="display:inline-flex;gap:4px;align-items:center;font-size:.8rem;margin:0 10px 6px 0"><input type="checkbox" data-c="' + c + '" class="' + pre + '" style="width:18px;height:18px;min-width:0;flex:none;padding:0;margin:0"' + (sel.indexOf(c) >= 0 ? ' checked' : '') + '>' + esc(PCAT[c] || c) + '</label>'; }).join(''); }
+      $('tkP').innerHTML = '<div class="note">Yon patnè parèt sou tikelakay.com <b>sèlman lè li LIMEN epi li gen lyen afilye li</b>. Limen sèlman patnè ki apwouve w, apre w fin teste lyen an. Lyen an itilize jan patnè a ba ou l (yo konte klik yo pou ou). Chak chanjman anrejistre ak non w. <b>' + on + ' limen</b> · klik: 30 dènye jou.</div>' +
+        rows.map(function(p, i){
+          return '<div class="box" style="margin-bottom:10px;border-left:5px solid ' + (p.active && p.url ? '#12A150' : '#CBD5E1') + '">' +
+            '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="font-size:1rem">' + esc(p.icon) + ' ' + esc(p.name) + '</b>' +
+              '<span style="font-weight:800;font-size:.8rem;color:' + (p.active && p.url ? '#12A150' : '#64748B') + '">' + (p.active && p.url ? '✅ LIMEN' : '⛔ ETENN') + ' · 👆 ' + (p.clicks30 || 0) + ' klik</span></div>' +
+            '<div style="font-size:.8rem;color:#64748B;margin-top:2px">' + (p.categories || []).map(function(c){ return esc(PCAT[c] || c); }).join(' · ') + '</div>' +
+            '<input id="tpU' + i + '" type="url" placeholder="https://… (lyen afilye patnè a ba ou)" value="' + esc(p.url || '') + '" style="width:100%;margin-top:8px">' +
+            (p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px;font-size:.84rem;font-weight:800;color:var(--navy)">🔗 Teste lyen an ↗</a>' : '') +
+            '<details style="margin-top:6px"><summary style="cursor:pointer;font-size:.82rem;font-weight:700">⚙️ Kategori, lyen pa vil, peyi, istwa</summary>' +
+              '<div style="margin-top:8px">' + catBoxes(p.categories || [], 'tpC' + i) + '</div>' +
+              '<div style="font-size:.78rem;color:#64748B;margin-top:4px">Lyen pa vil (opsyonèl), youn pa liy: <span class="mono">miami = https://…</span></div>' +
+              '<textarea id="tpCity' + i + '" rows="3" style="width:100%;margin-top:4px;font-family:monospace;font-size:.8rem">' + esc(Object.keys(p.cities || {}).map(function(k){ return k + ' = ' + p.cities[k]; }).join('\n')) + '</textarea>' +
+              '<div style="font-size:.78rem;color:#64748B;margin-top:4px">Peyi (vid = tout peyi), egz: <span class="mono">US, CA</span></div>' +
+              '<input id="tpCt' + i + '" type="text" value="' + esc((p.countries || []).join(', ')) + '" style="width:100%;margin-top:4px">' +
+              '<div style="font-size:.78rem;margin-top:8px;line-height:1.5">' + ((p.history || []).map(function(h){ return '🕘 ' + esc(fmt(h.at)) + ' · <b>' + esc(h.by || '') + '</b> · ' + esc(h.change || ''); }).join('<br>') || '—') + '</div>' +
+            '</details>' +
+            '<div class="frow"><button class="btn" id="tpS' + i + '">💾 Sove</button>' +
+              '<button class="btn" id="tpA' + i + '" style="background:' + (p.active ? '#64748B' : '#12A150') + '">' + (p.active ? '⛔ Etenn' : '✅ Limen') + '</button></div>' +
+            '<div class="msg" id="tpM' + i + '"></div></div>';
+        }).join('') +
+        '<div class="box" style="margin-top:6px"><b>➕ Ajoute yon nouvo patnè</b>' +
+          '<div class="frow"><input id="tnN" type="text" placeholder="Non (egz: Hotels.com)"><input id="tnI" type="text" placeholder="Ikòn 🔗" maxlength="4" style="max-width:90px"></div>' +
+          '<input id="tnU" type="url" placeholder="https://… lyen afilye (ou ka mete l pita)" style="width:100%;margin-top:8px">' +
+          '<div style="margin-top:8px">' + catBoxes([], 'tnC') + '</div>' +
+          '<button class="btn full" id="tnB" style="margin-top:8px">➕ Ajoute (li rete ETENN jiskaske ou limen l)</button><div class="msg" id="tnM"></div></div>';
+      function save(i, body, q){
+        var p = rows[i], m = $('tpM' + i);
+        if (q && !confirm(q)) return;
+        body.key = p.key; body.by = who;
+        req('POST', '/api/partners/admin', body).then(function(r){ m.className = 'msg ok'; m.textContent = r.unchanged ? 'Pa gen chanjman.' : '✅ Anrejistre.'; setTimeout(function(){ loadPartners().catch(function(){}); }, 700); })
+          .catch(function(x){ m.className = 'msg err'; m.textContent = x.message; });
+      }
+      function cities(txt){ var o = {}; String(txt || '').split('\n').forEach(function(l){ var k = l.split('='); if (k.length >= 2 && k[0].trim()) o[k[0].trim()] = k.slice(1).join('=').trim(); }); return o; }
+      rows.forEach(function(p, i){
+        $('tpS' + i).onclick = function(){
+          var cs = Array.prototype.map.call(document.querySelectorAll('.tpC' + i + ':checked'), function(x){ return x.getAttribute('data-c'); });
+          save(i, { url: $('tpU' + i).value.trim(), categories: cs, cities: cities($('tpCity' + i).value),
+            countries: $('tpCt' + i).value.split(/[,\s]+/).filter(Boolean) });
+        };
+        $('tpA' + i).onclick = function(){
+          if (!p.active && !$('tpU' + i).value.trim()) { $('tpM' + i).className = 'msg err'; $('tpM' + i).textContent = ERR.link_required; return; }
+          var body = { active: !p.active }; if (!p.active) body.url = $('tpU' + i).value.trim();
+          save(i, body, (p.active ? 'Etenn ' : 'Limen ') + p.name + '?' + (p.active ? '\nLi p ap parèt sou tikelakay.com ankò.' : '\nLi pral parèt sou tikelakay.com.\n\nOu te teste lyen an (🔗 Teste lyen an) epi li louvri sit patnè a kòrèkteman? Se sèlman patnè ki APWOUVE ki dwe limen.'));
+        };
+      });
+      $('tnB').onclick = function(){
+        var cs = Array.prototype.map.call(document.querySelectorAll('.tnC:checked'), function(x){ return x.getAttribute('data-c'); }), m = $('tnM');
+        req('POST', '/api/partners/admin', { name: $('tnN').value.trim(), icon: $('tnI').value.trim() || '🔗', url: $('tnU').value.trim(), categories: cs, by: who })
+          .then(function(){ m.className = 'msg ok'; m.textContent = '✅ Patnè a ajoute (ETENN). Limen l lè lyen an apwouve.'; setTimeout(function(){ loadPartners().catch(function(){}); }, 800); })
+          .catch(function(x){ m.className = 'msg err'; m.textContent = x.message; });
+      };
+    });
+  }
+  function loadPayouts(){
+    return req('GET', '/api/events/admin/payouts?days=120').then(function(d){
+      var rows = d.events || [];
+      var today = new Date().toISOString().slice(0, 10);
+      $('tkPay').innerHTML = '<div class="note">Lajan òganizatè a = pri tikè yo (frè 7.5% la rete pou Tikè Lakay; si yon Ajan te touche 30% sou yon fòmasyon, li soti la a). Voye lajan an (Zelle, bank, MonCash), <b>epi anrejistre l isit la ak referans konfimasyon an</b>. Òganizatè a wè peman an sou paj "Vant & moun" li.</div>' +
+        (rows.length ? rows.map(function(e, i){
+          var c = e.currency || 'HTG';
+          return '<div class="box" style="margin-bottom:10px;border-left:5px solid ' + (e.balance <= 0 ? '#12A150' : '#F59E0B') + '">' +
+            '<b>' + esc(e.title) + '</b> <span style="font-size:.78rem;color:#64748B">' + (e.country && e.country !== 'HT' ? '🌎 ' + esc(e.country) + (e.city ? ' · ' + esc(e.city) : '') : '🇭🇹' + (e.city ? ' ' + esc(e.city) : '')) + '</span>' +
+            '<div style="font-size:.84rem;margin-top:4px;line-height:1.6">📅 ' + esc(e.date) + ' · ' + esc(e.organizer || '') + (e.organizerPhone ? ' · ' + esc(e.organizerPhone) : '') + '<br>' +
+              '🎟️ ' + e.tickets + ' tikè · Dwe: <b>' + m2(e.owed, c) + '</b> · Peye: <b style="color:#12A150">' + m2(e.paid, c) + '</b> · Rès: <b style="color:' + (e.balance > 0 ? '#B45309' : '#12A150') + '">' + m2(e.balance, c) + '</b></div>' +
+            ((e.payouts || []).length ? '<div style="font-size:.8rem;margin-top:6px;line-height:1.6">' + e.payouts.map(function(x){ return (x.status === 'paid' ? '✅ ' : '⏳ ') + esc(x.date) + ' · ' + esc(String(x.method).toUpperCase()) + ' · ' + m2(x.amount, x.currency || c) + (x.reference ? ' · <span class="mono">' + esc(x.reference) + '</span>' : '') + ' · ' + esc(whoLabel(x.by)); }).join('<br>') + '</div>' : '') +
+            '<details style="margin-top:8px"' + (e.balance > 0 && !(e.payouts || []).length ? '' : '') + '><summary style="cursor:pointer;font-weight:800;font-size:.86rem">➕ Anrejistre yon peman</summary>' +
+              '<div class="frow" style="margin-top:8px"><select id="pyM' + i + '"><option value="">Kijan?</option><option value="zelle">Zelle</option><option value="bank">Bank (transfè)</option><option value="moncash">MonCash</option><option value="natcash">NatCash</option><option value="other">Lòt</option></select>' +
+                '<input id="pyA' + i + '" type="number" step="' + (c === 'USD' ? '0.01' : '1') + '" min="0" placeholder="Montan ' + c + '" value="' + (e.balance > 0 ? e.balance : '') + '"></div>' +
+              '<div class="frow"><input id="pyD' + i + '" type="date" value="' + today + '"><select id="pyS' + i + '"><option value="paid">✅ Peye</option><option value="pending">⏳ Ap trete</option></select></div>' +
+              '<input id="pyR' + i + '" type="text" maxlength="80" placeholder="Referans konfimasyon (Zelle / bank / MonCash)" style="width:100%;margin-top:8px">' +
+              '<input id="pyN' + i + '" type="text" maxlength="200" placeholder="Nòt (opsyonèl)" style="width:100%;margin-top:8px">' +
+              '<button class="btn full" id="pyB' + i + '" style="margin-top:8px">💾 Anrejistre peman an</button><div class="msg" id="pyMsg' + i + '"></div></details></div>';
+        }).join('') : '<div class="box">Pa gen evènman ak tikè peye nan 120 dènye jou yo.</div>');
+      rows.forEach(function(e, i){
+        $('pyB' + i).onclick = function(){
+          var btn = this, m = $('pyMsg' + i), c = e.currency || 'HTG';
+          var body = { method: $('pyM' + i).value, amount: $('pyA' + i).value, date: $('pyD' + i).value, status: $('pyS' + i).value, reference: $('pyR' + i).value.trim(), note: $('pyN' + i).value.trim(), by: who };
+          if (!confirm('Anrejistre ' + m2(body.amount, c) + ' (' + (body.method || '?').toUpperCase() + ') pou "' + e.title + '"?')) return;
+          btn.disabled = true;
+          req('POST', '/api/events/' + e._id + '/payouts', body).then(function(){ m.className = 'msg ok'; m.textContent = '✅ Anrejistre.'; setTimeout(function(){ loadPayouts().catch(function(){}); }, 700); })
+            .catch(function(x){ btn.disabled = false; m.className = 'msg err'; m.textContent = x.message; });
+        };
       });
     });
   }
