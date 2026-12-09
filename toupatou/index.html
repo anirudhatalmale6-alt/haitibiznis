@@ -245,6 +245,11 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     soon: { ht: 'Byento: nou ap tann patnè apwouve pou sèvis sa a.', en: 'Coming soon: we are waiting for an approved partner for this service.', fr: 'Bientôt : nous attendons un partenaire approuvé pour ce service.', es: 'Pronto: esperamos un socio aprobado para este servicio.', pt: 'Em breve: aguardamos um parceiro aprovado para este serviço.' },
     opened: { ht: '{p} louvri nan yon lòt onglè. Fini rechèch ou a la: {s}', en: '{p} opened in a new tab. Finish your search there: {s}', fr: '{p} s’est ouvert dans un nouvel onglet. Terminez votre recherche : {s}', es: '{p} se abrió en otra pestaña. Termina tu búsqueda allí: {s}', pt: '{p} abriu em outra aba. Termine sua pesquisa lá: {s}' },
     opened2: { ht: '{p} louvri ak rechèch ou a nan yon lòt onglè.', en: '{p} opened with your search in a new tab.', fr: '{p} s’est ouvert avec votre recherche.', es: '{p} se abrió con tu búsqueda.', pt: '{p} abriu com a sua pesquisa.' },
+    needFrom: { ht: 'Chwazi ayewopò depa a nan lis la.', en: 'Choose the departure airport from the list.', fr: 'Choisissez l’aéroport de départ dans la liste.', es: 'Elige el aeropuerto de salida de la lista.', pt: 'Escolha o aeroporto de partida na lista.' },
+    needTo: { ht: 'Chwazi ayewopò destinasyon an nan lis la.', en: 'Choose the destination airport from the list.', fr: 'Choisissez l’aéroport d’arrivée dans la liste.', es: 'Elige el aeropuerto de destino de la lista.', pt: 'Escolha o aeroporto de destino na lista.' },
+    needDate: { ht: 'Chwazi dat yo.', en: 'Choose your dates.', fr: 'Choisissez vos dates.', es: 'Elige tus fechas.', pt: 'Escolha as datas.' },
+    badDates: { ht: 'Dat retou a dwe apre dat depa a.', en: 'The return date must be after the departure date.', fr: 'La date de retour doit suivre la date de départ.', es: 'La fecha de regreso debe ser posterior a la de salida.', pt: 'A data de volta deve ser depois da ida.' },
+    expHT: { ht: 'Patnè nou yo poko gen aktivite an Ayiti. Operatè lokal yo ap vini byento sou TouPaTou.', en: 'Our partners do not list activities in Haiti yet. Local operators are coming soon to TouPaTou.', fr: 'Nos partenaires ne proposent pas encore d’activités en Haïti. Les opérateurs locaux arrivent bientôt sur TouPaTou.', es: 'Nuestros socios aún no ofrecen actividades en Haití. Los operadores locales llegarán pronto a TouPaTou.', pt: 'Nossos parceiros ainda não oferecem atividades no Haiti. Os operadores locais chegam em breve ao TouPaTou.' },
     need: { ht: 'Mete destinasyon an.', en: 'Enter the destination.', fr: 'Indiquez la destination.', es: 'Indica el destino.', pt: 'Informe o destino.' },
     tr1: { ht: 'Peye an sekirite sou sit patnè a', en: 'Pay securely on the partner’s site', fr: 'Paiement sécurisé chez le partenaire', es: 'Pago seguro en el sitio del socio', pt: 'Pagamento seguro no site do parceiro' },
     tr2: { ht: 'Patnè vwayaj rekonèt', en: 'Well-known travel partners', fr: 'Partenaires de voyage reconnus', es: 'Socios de viaje reconocidos', pt: 'Parceiros de viagem conhecidos' },
@@ -303,7 +308,7 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
   var CATS = [
     { k: 'flights', pc: ['flights', 'travel'] }, { k: 'hotels', pc: ['hotels'] }, { k: 'cars', pc: ['car_rental'] },
     { k: 'exp', pc: ['experiences'] }, { k: 'pkg', pc: ['packages', 'travel'] }];
-  var AIRPORTS = ['Pòtoprens (PAP)', 'Okap / Cap-Haïtien (CAP)', 'Miami (MIA)', 'Fort Lauderdale (FLL)', 'Orlando (MCO)', 'New York (JFK)', 'Newark (EWR)', 'Boston (BOS)', 'Atlanta (ATL)',
+  var AIRPORTS = ['Pòtoprens (PAP)', 'Okap / Cap-Haïtien (CAP)', 'Jakmèl / Jacmel (JAK)', 'Okay / Les Cayes (CYA)', 'Jeremi / Jérémie (JEE)', 'Pòdepè / Port-de-Paix (PAX)', 'Miami (MIA)', 'Fort Lauderdale (FLL)', 'Orlando (MCO)', 'New York (JFK)', 'Newark (EWR)', 'Boston (BOS)', 'Atlanta (ATL)',
     'Montréal (YUL)', 'Paris (CDG)', 'Santo Domingo (SDQ)', 'Punta Cana (PUJ)', 'Santiago DR (STI)', 'Nassau (NAS)', 'Providenciales (PLS)', 'Panama (PTY)', 'Santiago de Chile (SCL)', 'São Paulo (GRU)'];
   var DESTS = [
     { k: 'miami', n: 'Miami', c: { ht: 'Etazini', en: 'USA', fr: 'États-Unis', es: 'EE. UU.', pt: 'EUA' }, f: '🇺🇸', q: 'Miami' },
@@ -341,11 +346,11 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
       h += '<div class="fields">' + field('fWhere', 'where', 'pin', inp('fWhere', 'Punta Cana', '', P.where || ''), true) + field('fStart', 'date', 'cal', dt('fStart', P.start)) + field('fAdults', 'people', 'user', num('fAdults', 2, 10)) + '</div>';
     }
     h += '<datalist id="airports">' + AIRPORTS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>';
-    var ps = partnersFor(CUR);
-    if (!ps.length) h += '<div class="soon">' + esc(t('soon')) + '</div>';
+    var sv = serviceFor(CUR);
+    if (!sv) h += '<div class="soon">' + esc(t('soon')) + '</div>';
     $('form').innerHTML = h;
-    $('go').disabled = !ps.length; $('go').style.opacity = ps.length ? '' : '.5';
-    $('via').textContent = ps.length ? t('viaP').replace('{p}', ps[0].name) : '';
+    $('go').disabled = !sv; $('go').style.opacity = sv ? '' : '.5';
+    $('via').textContent = sv ? t('viaP').replace('{p}', sv.name) : '';
     var sw = $('swap'); if (sw) sw.onclick = function () { var a = $('fFrom'), b = $('fTo'), x = a.value; a.value = b.value; b.value = x; };
     document.querySelectorAll('[data-trip]').forEach(function (b) { b.onclick = function () { TRIP = b.getAttribute('data-trip'); keep(); drawForm(); }; });
   }
@@ -357,27 +362,123 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
   /* remember what was typed, so switching tabs or coming back keeps it */
   function val(id) { var e = $(id); return e ? String(e.value || '').trim() : ''; }
   function keep() { var P = store.get('tp_last', {}); ['fFrom', 'fTo', 'fWhere', 'fStart', 'fEnd'].forEach(function (id) { var v = val(id); if ($(id)) P[{ fFrom: 'from', fTo: 'to', fWhere: 'where', fStart: 'start', fEnd: 'end' }[id]] = v; }); store.set('tp_last', P); }
+  /* ═══ SEARCH ROUTING (Dec 2026) ══════════════════════════════════════════════════════════════════════════════
+     Jeffery's phone test: Flights opened hotels, a Haiti hotel search opened Miami Beach, and a slow "Continue to app"
+     page came first. Cause: every search went to Expedia's ONE fixed affiliate link (a Miami Beach hotel page, routed
+     through an app-redirect service). Now each category builds its OWN search, with the place, dates and travellers:
+       flights  → Aviasales search, through Travelpayouts (his marker 819670, project 614520): tracked, one fast redirect
+       hotels   → Expedia hotel search for the destination + dates + guests
+       cars     → Expedia car-rental search (pick-up place/airport + dates) - Port-au-Prince airport has cars (Avis)
+       exp      → Expedia things-to-do for the destination + date
+       pkg      → no provider takes a pre-filled package search yet → "coming soon" (never a generic page)
+     Expedia searches open DIRECTLY (fast, right place). When Expedia is approved in his Travelpayouts account, its p +
+     campaign_id go in TRACK and those searches are tracked through tp.media too - no other change.
+     A partner Jennifer switches OFF in her console switches its searches off here (Aviasales is his own Travelpayouts). */
+  var TP = { marker: '819670', trs: '614520' };
+  var TRACK = { aviasales: { p: 4114, c: 100 } };
+  function tpWrap(brand, url) {
+    var x = TRACK[brand]; if (!x) return url;
+    return 'https://tp.media/r?marker=' + TP.marker + '&trs=' + TP.trs + '&p=' + x.p + '&u=' + encodeURIComponent(url) + '&campaign_id=' + x.c;
+  }
+  function nm(s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  /* Kreyòl / French names → the name the providers know (otherwise "Pòtoprens" may land on the wrong city) */
+  var ALIAS = { 'potoprens': 'Port-au-Prince', 'port au prince': 'Port-au-Prince', 'pap': 'Port-au-Prince', 'okap': 'Cap-Haitien', 'cap haitien': 'Cap-Haitien', 'okap cap haitien': 'Cap-Haitien', 'kap ayisyen': 'Cap-Haitien',
+    'jakmel': 'Jacmel', 'jakmel jacmel': 'Jacmel', 'jacmel': 'Jacmel', 'okay': 'Les Cayes', 'okay les cayes': 'Les Cayes', 'les cayes': 'Les Cayes', 'jeremi': 'Jeremie', 'jeremi jeremie': 'Jeremie', 'jeremie': 'Jeremie',
+    'podepe': 'Port-de-Paix', 'podepe port de paix': 'Port-de-Paix', 'port de paix': 'Port-de-Paix', 'ayiti': 'Haiti', 'lakay': 'Haiti', 'haiti': 'Haiti', 'petyonvil': 'Petion-Ville', 'petion ville': 'Petion-Ville',
+    'gonayiv': 'Gonaives', 'senmak': 'Saint-Marc', 'labadi': 'Labadee', 'leogan': 'Leogane', 'miragwan': 'Miragoane', 'fodlibete': 'Fort-Liberte', 'kenskoff': 'Kenscoff', 'kenskof': 'Kenscoff',
+    'mayami': 'Miami', 'nouyok': 'New York', 'nou yok': 'New York', 'monreyal': 'Montreal', 'montreal': 'Montreal', 'pari': 'Paris', 'sendomeng': 'Santo Domingo', 'sen domeng': 'Santo Domingo', 'bostonn': 'Boston' };
+  /* city → airport/city code for flights (the list gives "(XXX)"; this covers typed names) */
+  var IATA = { 'port au prince': 'PAP', 'haiti': 'PAP', 'petion ville': 'PAP', 'cap haitien': 'CAP', 'jacmel': 'JAK', 'les cayes': 'CYA', 'jeremie': 'JEE', 'port de paix': 'PAX',
+    'miami': 'MIA', 'fort lauderdale': 'FLL', 'orlando': 'ORL', 'new york': 'NYC', 'newark': 'EWR', 'boston': 'BOS', 'atlanta': 'ATL', 'montreal': 'YMQ', 'paris': 'PAR',
+    'santo domingo': 'SDQ', 'punta cana': 'PUJ', 'santiago dr': 'STI', 'nassau': 'NAS', 'providenciales': 'PLS', 'panama': 'PTY', 'sao paulo': 'SAO', 'santiago de chile': 'SCL',
+    'chicago': 'CHI', 'washington': 'WAS', 'philadelphia': 'PHL', 'houston': 'HOU', 'los angeles': 'LAX', 'toronto': 'YTO', 'ottawa': 'YOW', 'santiago': 'STI', 'havana': 'HAV', 'kingston': 'KIN', 'san juan': 'SJU' };
+  /* full names for the providers' search box (a bare "Paris" or "Santiago" can open the wrong country) */
+  var FULL = { 'port au prince': 'Port-au-Prince, Haiti', 'cap haitien': 'Cap-Haitien, Haiti', 'jacmel': 'Jacmel, Haiti', 'les cayes': 'Les Cayes, Haiti', 'jeremie': 'Jeremie, Haiti',
+    'port de paix': 'Port-de-Paix, Haiti', 'petion ville': 'Petion-Ville, Haiti', 'gonaives': 'Gonaives, Haiti', 'saint marc': 'Saint-Marc, Haiti', 'labadee': 'Labadee, Haiti', 'leogane': 'Leogane, Haiti',
+    'miragoane': 'Miragoane, Haiti', 'fort liberte': 'Fort-Liberte, Haiti', 'kenscoff': 'Kenscoff, Haiti', 'haiti': 'Haiti',
+    'miami': 'Miami, Florida', 'fort lauderdale': 'Fort Lauderdale, Florida', 'orlando': 'Orlando, Florida', 'new york': 'New York, New York', 'newark': 'Newark, New Jersey',
+    'boston': 'Boston, Massachusetts', 'atlanta': 'Atlanta, Georgia', 'montreal': 'Montreal, Quebec, Canada', 'paris': 'Paris, France', 'punta cana': 'Punta Cana, Dominican Republic',
+    'santo domingo': 'Santo Domingo, Dominican Republic', 'santiago dr': 'Santiago de los Caballeros, Dominican Republic', 'nassau': 'Nassau, Bahamas', 'providenciales': 'Providenciales, Turks and Caicos',
+    'panama': 'Panama City, Panama', 'santiago de chile': 'Santiago, Chile', 'sao paulo': 'Sao Paulo, Brazil' };
+  function full(name) { return FULL[nm(name)] || name; }
+  function place(s) {                                   /* "Okap / Cap-Haïtien (CAP)" → "Cap-Haitien" */
+    var raw = String(s || '').replace(/\([A-Z]{3}\)/, '').trim(), parts = raw.split('/').map(function (x) { return x.trim(); }).filter(Boolean);
+    for (var i = 0; i < parts.length; i++) { var a = ALIAS[nm(parts[i])]; if (a) return a; }
+    var whole = ALIAS[nm(raw)]; if (whole) return whole;
+    return parts.length > 1 ? parts[parts.length - 1] : raw;
+  }
+  function code(s) {
+    var m = /\(([A-Z]{3})\)/.exec(s || ''); if (m) return m[1];
+    var t3 = String(s || '').trim(); if (/^[A-Za-z]{3}$/.test(t3)) return t3.toUpperCase();
+    return IATA[nm(place(s))] || '';
+  }
+  function ddmm(d) { return d ? d.slice(8, 10) + d.slice(5, 7) : ''; }                  /* 2027-01-15 → 1501 */
+  function mdy(d) { return d ? d.slice(5, 7) + '/' + d.slice(8, 10) + '/' + d.slice(0, 4) : ''; } /* → 01/15/2027 */
+  function plus(d, n) { var x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function qs(o) { return Object.keys(o).filter(function (k) { return o[k] !== '' && o[k] != null; }).map(function (k) { return k + '=' + encodeURIComponent(o[k]); }).join('&'); }
+  var ENG = {
+    flights: { brand: 'aviasales', name: 'Aviasales', partner: '', build: function (q) {
+      if (!q.fromC) return { err: 'needFrom' }; if (!q.toC) return { err: 'needTo' }; if (!q.start) return { err: 'needDate' };
+      if (q.round && !q.end) return { err: 'needDate' }; if (q.round && q.end < q.start) return { err: 'badDates' };
+      return { url: 'https://www.aviasales.com/search/' + q.fromC + ddmm(q.start) + q.toC + (q.round ? ddmm(q.end) : '') + (parseInt(q.adults, 10) || 1) };
+    } },
+    hotels: { brand: 'expedia', name: 'Expedia', partner: 'expedia', build: function (q) {
+      if (!q.place) return { err: 'need' }; if (q.start && q.end && q.end <= q.start) return { err: 'badDates' };
+      var end = q.end || (q.start ? plus(q.start, 1) : '');
+      return { url: 'https://www.expedia.com/Hotel-Search?' + qs({ destination: q.place, startDate: q.start, endDate: end, adults: q.adults || 2, rooms: q.rooms || 1 }) };
+    } },
+    cars: { brand: 'expedia', name: 'Expedia', partner: 'expedia', build: function (q) {
+      if (!q.place && !q.whereC) return { err: 'need' }; if (!q.start || !q.end) return { err: 'needDate' }; if (q.end < q.start) return { err: 'badDates' };
+      var loc = /\([A-Z]{3}\)/.test(q.where) ? q.whereC : q.place;           /* an airport from the list → its code; a city → its name */
+      return { url: 'https://www.expedia.com/carsearch?' + qs({ locn: loc, date1: mdy(q.start), date2: mdy(q.end), time1: '1000AM', time2: '1000AM' }) };
+    } },
+    exp: { brand: 'expedia', name: 'Expedia', partner: 'expedia', build: function (q) {
+      if (!q.place) return { err: 'need' };
+      if (/(^|, )Haiti$/.test(q.place)) return { err: 'expHT' };      /* Expedia: 0 activities in Haiti, and "Haiti" alone opens Los Haitises (Dominican Rep.) */
+      return { url: 'https://www.expedia.com/things-to-do/search?' + qs({ location: q.place, startDate: q.start, endDate: q.start ? plus(q.start, 1) : '' }) };
+    } }
+  };
+  function engineFor(cat) {
+    var e = ENG[cat]; if (!e) return null;
+    if (e.partner && !PARTNERS.some(function (p) { return p.key === e.partner; })) return null;   /* Jennifer switched it off */
+    return e;
+  }
   function partnersFor(cat) {
     var want = (CATS.filter(function (c) { return c.k === cat; })[0] || {}).pc || [];
     return PARTNERS.filter(function (p) { return (p.categories || []).some(function (x) { return want.indexOf(x) >= 0; }); });
   }
-  function code(s) { var m = /\(([A-Z]{3})\)/.exec(s || ''); return m ? m[1] : s; }
+  /* what serves a category: our search engine first; else a console partner that has a search link (template) for it.
+     A partner with only a fixed link is NOT used for searches any more (that is what sent Haiti searches to Miami). */
+  function serviceFor(cat) {
+    var e = engineFor(cat); if (e) return { eng: e, name: e.name };
+    var pcs = (CATS.filter(function (c) { return c.k === cat; })[0] || {}).pc || [], hit = null;
+    partnersFor(cat).some(function (p) { return pcs.some(function (c) { if ((p.templates || {})[c]) { hit = { p: p, tpl: p.templates[c], cat: c, name: p.name }; return true; } }); });
+    return hit;
+  }
   /* the search: a partner's own search link when Jennifer has added one ({from} {to}...), else the partner's approved link */
+  /* open the provider's search. Synchronous window.open in the tap (phones block pop-ups opened later). */
   $('go').onclick = function () {
     keep();
-    var ps = partnersFor(CUR); if (!ps.length) return;
-    var p = ps[0], pcs = (CATS.filter(function (c) { return c.k === CUR; })[0] || {}).pc || [], cat = pcs[0];
-    var q = { from: code(val('fFrom')), to: code(val('fTo')), where: val('fWhere'), start: val('fStart'), end: val('fEnd'), adults: val('fAdults') || '1' };
-    var dest = q.to || q.where;
-    if (!dest) { toast(t('need')); return; }
-    var tpl = '', url = p.url, filled = false;
-    pcs.forEach(function (c) { if (!tpl && (p.templates || {})[c]) { tpl = p.templates[c]; cat = c; } });
-    if (tpl) { url = tpl.replace(/\{(from|to|where|start|end|adults)\}/g, function (_, k) { return encodeURIComponent(q[k] || ''); }); filled = true; }
+    var sv = serviceFor(CUR); if (!sv) return;
+    var where = val('fWhere'), from = val('fFrom'), to = val('fTo');
+    var q = { from: from, to: to, where: where, fromC: code(from), toC: code(to), whereC: code(where), place: full(place(where || to)),
+      start: val('fStart'), end: val('fEnd'), adults: val('fAdults') || '', rooms: val('fRooms') || '', round: CUR === 'flights' ? TRIP !== 'oneway' : true };
+    var url, brand = '', cat = (CATS.filter(function (c) { return c.k === CUR; })[0] || {}).pc[0], pkey = '';
+    if (sv.eng) {
+      var r = sv.eng.build(q);
+      if (r.err) { toast(t(r.err)); var bad = { needFrom: 'fFrom', needTo: 'fTo', needDate: val('fStart') ? 'fEnd' : 'fStart', badDates: 'fEnd', need: $('fWhere') ? 'fWhere' : 'fTo' }[r.err]; if (bad && $(bad)) $(bad).focus(); return; }
+      brand = sv.eng.brand; url = tpWrap(brand, r.url); pkey = sv.eng.partner || brand;
+    } else {
+      if (!(q.to || q.where)) { toast(t('need')); return; }
+      var tq = { from: q.fromC || from, to: q.toC || to, where: where, start: q.start, end: q.end, adults: q.adults || '1' };
+      url = sv.tpl.replace(/\{(from|to|where|start|end|adults)\}/g, function (_, k) { return encodeURIComponent(tq[k] || ''); }); pkey = sv.p.key; cat = sv.cat;
+    }
     window.open(url, '_blank', 'noopener');
-    beacon(p.key, cat);
-    var summary = (q.from ? q.from + ' → ' : '') + dest + (q.start ? ' · ' + q.start : '') + (q.end ? ' → ' + q.end : '');
-    var H = store.get('tp_hist', []); H.unshift({ at: Date.now(), cat: CUR, s: summary, p: p.name, url: url }); store.set('tp_hist', H.slice(0, 15));
-    toast(filled ? t('opened2').replace('{p}', p.name) : t('opened').replace('{p}', p.name).replace('{s}', summary));
+    beacon(pkey, cat);
+    var dest = CUR === 'flights' ? (q.fromC + ' → ' + q.toC) : (q.place || q.whereC);
+    var summary = dest + (q.start ? ' · ' + q.start : '') + (q.end && (CUR !== 'flights' || q.round) ? ' → ' + q.end : '');
+    var H = store.get('tp_hist', []); H.unshift({ at: Date.now(), cat: CUR, s: summary, p: sv.name, url: url }); store.set('tp_hist', H.slice(0, 15));
+    toast(t('opened2').replace('{p}', sv.name));
   };
   function beacon(key, cat) {
     try {
@@ -399,7 +500,7 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
         if (fb) { ev.stopPropagation(); var k = fb.getAttribute('data-fav'), F2 = store.get('tp_fav', []), i = F2.indexOf(k); if (i >= 0) F2.splice(i, 1); else F2.push(k); store.set('tp_fav', F2); fb.classList.toggle('on', i < 0); return; }
         var d = DESTS.filter(function (x) { return x.k === el.getAttribute('data-d'); })[0];
         var P = store.get('tp_last', {}); P.where = d.q; P.to = d.q; store.set('tp_last', P);
-        CUR = partnersFor('hotels').length ? 'hotels' : CUR; drawTabs(); drawForm(); $('search').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        CUR = serviceFor('hotels') ? 'hotels' : CUR; drawTabs(); drawForm(); $('search').scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
     });
   }
@@ -409,7 +510,15 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     $('pgrid').innerHTML = PARTNERS.map(function (p) {
       return '<a class="pc" href="' + esc(p.url) + '" target="_blank" rel="sponsored noopener" data-p="' + esc(p.key) + '"><i>' + esc(p.icon || '🔗') + '</i><span><b>' + esc(p.name) + '</b><small>' + esc(t('on')) + ' ' + esc(p.name) + ' ↗</small></span></a>';
     }).join('');
-    document.querySelectorAll('#pgrid [data-p]').forEach(function (a) { a.onclick = function () { beacon(a.getAttribute('data-p'), ''); }; });
+    /* a partner that powers our searches (Expedia): its card opens OUR search for its first category, not its fixed link */
+    document.querySelectorAll('#pgrid [data-p]').forEach(function (a) {
+      a.onclick = function (ev) {
+        var k = a.getAttribute('data-p'), first = null;
+        CATS.some(function (c) { var e = engineFor(c.k); if (e && e.partner === k) { first = c.k; return true; } });
+        if (first) { ev.preventDefault(); keep(); CUR = first; drawTabs(); drawForm(); $('search').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+        beacon(k, '');
+      };
+    });
   }
   function sheet(title, html) {
     var w = document.createElement('div'); w.className = 'sheet';
