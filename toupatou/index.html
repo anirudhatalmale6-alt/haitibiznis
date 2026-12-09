@@ -63,6 +63,10 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .f input[type=date]{font-size:.86rem;min-height:22px}
 .f input[type=date]::-webkit-calendar-picker-indicator{margin-left:0;padding:0;opacity:.7}
 html,body{overflow-x:hidden}
+.sug{position:absolute;z-index:60;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(11,31,92,.18);max-height:280px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px}
+.sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 12px;font:inherit;font-weight:600;font-size:.95rem;color:var(--ink);border-radius:10px;cursor:pointer}
+.sug button:active,.sug button:hover{background:#F1F4FA}
+.sug button small{color:var(--muted);font-weight:500}
 .f:focus-within{border-color:var(--blue)}
 .swap{position:absolute;right:-13px;top:50%;transform:translateY(-50%);z-index:3;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;color:var(--blue);cursor:pointer}
 .swap svg{width:16px;height:16px}
@@ -326,7 +330,7 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
   };
   function today(n) { var d = new Date(Date.now() + (n || 0) * 864e5); return d.toISOString().slice(0, 10); }
   function field(id, label, icon, input, full) { return '<div class="f' + (full ? ' full' : '') + '">' + IC[icon] + '<label for="' + id + '">' + esc(t(label)) + '</label>' + input + '</div>'; }
-  function inp(id, ph, list, val) { return '<input id="' + id + '" autocomplete="off" placeholder="' + esc(ph || '') + '"' + (list ? ' list="' + list + '"' : '') + (val ? ' value="' + esc(val) + '"' : '') + '>'; }
+  function inp(id, ph, list, val) { return '<input id="' + id + '" autocomplete="off" placeholder="' + esc(ph || '') + '"' + (list ? ' data-sug="' + list + '" enterkeyhint="next"' : '') + (val ? ' value="' + esc(val) + '"' : '') + '>'; }
   function dt(id, v) { return '<input id="' + id + '" type="date" min="' + today(0) + '" value="' + (v || '') + '">'; }
   function num(id, n, max, unit) { var o = ''; for (var i = 1; i <= max; i++) o += '<option value="' + i + '"' + (i === n ? ' selected' : '') + '>' + i + (unit ? ' ' + esc(t(unit)) : '') + '</option>'; return '<select id="' + id + '">' + o + '</select>'; }
   function drawForm() {
@@ -338,22 +342,50 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
         field('fStart', 'depart', 'cal', dt('fStart', P.start)) + (CUR === 'flights' && TRIP === 'oneway' ? '' : field('fEnd', 'ret', 'cal', dt('fEnd', P.end))) +
         field('fAdults', 'pax', 'user', num('fAdults', 1, 9, 'adult'), CUR === 'flights' && TRIP === 'oneway') + '</div>';
     } else if (CUR === 'hotels') {
-      h += '<div class="fields">' + field('fWhere', 'where', 'pin', inp('fWhere', 'Miami', '', P.where || ''), true) + field('fStart', 'checkin', 'cal', dt('fStart', P.start)) + field('fEnd', 'checkout', 'cal', dt('fEnd', P.end)) +
+      h += '<div class="fields">' + field('fWhere', 'where', 'pin', inp('fWhere', 'Miami', 'cities', P.where || ''), true) + field('fStart', 'checkin', 'cal', dt('fStart', P.start)) + field('fEnd', 'checkout', 'cal', dt('fEnd', P.end)) +
         field('fAdults', 'guests', 'user', num('fAdults', 2, 10)) + field('fRooms', 'rooms', 'hotels', num('fRooms', 1, 5)) + '</div>';
     } else if (CUR === 'cars') {
       h += '<div class="fields">' + field('fWhere', 'pick', 'pin', inp('fWhere', 'Miami (MIA)', 'airports', P.where || ''), true) + field('fStart', 'pickDate', 'cal', dt('fStart', P.start)) + field('fEnd', 'dropDate', 'cal', dt('fEnd', P.end)) + '</div>';
     } else {
-      h += '<div class="fields">' + field('fWhere', 'where', 'pin', inp('fWhere', 'Punta Cana', '', P.where || ''), true) + field('fStart', 'date', 'cal', dt('fStart', P.start)) + field('fAdults', 'people', 'user', num('fAdults', 2, 10)) + '</div>';
+      h += '<div class="fields">' + field('fWhere', 'where', 'pin', inp('fWhere', 'Punta Cana', 'cities', P.where || ''), true) + field('fStart', 'date', 'cal', dt('fStart', P.start)) + field('fAdults', 'people', 'user', num('fAdults', 2, 10)) + '</div>';
     }
-    h += '<datalist id="airports">' + AIRPORTS.map(function (a) { return '<option value="' + esc(a) + '">'; }).join('') + '</datalist>';
     var sv = serviceFor(CUR);
     if (!sv) h += '<div class="soon">' + esc(t('soon')) + '</div>';
     $('form').innerHTML = h;
     $('go').disabled = !sv; $('go').style.opacity = sv ? '' : '.5';
     $('via').textContent = sv ? t('viaP').replace('{p}', sv.name) : '';
+    document.querySelectorAll('#form [data-sug]').forEach(sugBind);
     var sw = $('swap'); if (sw) sw.onclick = function () { var a = $('fFrom'), b = $('fTo'), x = a.value; a.value = b.value; b.value = x; };
     document.querySelectorAll('[data-trip]').forEach(function (b) { b.onclick = function () { TRIP = b.getAttribute('data-trip'); keep(); drawForm(); }; });
   }
+  /* SUGGESTIONS (Jeffery 9 Dec: "they already written ... I had to delete then write"): the phone's own list only shows
+     what matches the text already in the box. Ours shows EVERY choice when the box is tapped, filters as you type,
+     and selects the old text so typing replaces it. */
+  var CITIES = ['Pòtoprens / Port-au-Prince', 'Okap / Cap-Haïtien', 'Jakmèl / Jacmel', 'Okay / Les Cayes', 'Jeremi / Jérémie', 'Pòdepè / Port-de-Paix', 'Petyonvil / Pétion-Ville', 'Labadi / Labadee',
+    'Miami', 'Fort Lauderdale', 'Orlando', 'New York', 'Boston', 'Atlanta', 'Montréal', 'Paris', 'Punta Cana', 'Santo Domingo', 'Nassau', 'Providenciales'];
+  var sugEl = null, sugFor = null;
+  function sugHide() { if (sugEl) { sugEl.remove(); sugEl = null; sugFor = null; } }
+  function sugShow(inp, all) {
+    var list = inp.getAttribute('data-sug') === 'cities' ? CITIES : AIRPORTS, q = all ? '' : nm(inp.value);
+    var hits = list.filter(function (a) { return !q || nm(a).indexOf(q) >= 0; });
+    if (!hits.length) { sugHide(); return; }
+    if (!sugEl) { sugEl = document.createElement('div'); sugEl.className = 'sug'; document.body.appendChild(sugEl); }
+    sugFor = inp;
+    var r = (inp.closest('.f') || inp).getBoundingClientRect(), w = (inp.closest('.fields') || inp).getBoundingClientRect();   /* full form width: never off-screen */
+    sugEl.style.left = (w.left + window.scrollX) + 'px'; sugEl.style.top = (r.bottom + window.scrollY + 6) + 'px'; sugEl.style.width = w.width + 'px';
+    sugEl.innerHTML = hits.map(function (a) { var m = /^(.*?)\s*(\([A-Z]{3}\))$/.exec(a); return '<button type="button" data-v="' + esc(a) + '">' + (m ? esc(m[1]) + ' <small>' + esc(m[2]) + '</small>' : esc(a)) + '</button>'; }).join('');
+    sugEl.querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('pointerdown', function (e) { e.preventDefault(); });       /* keep focus: the tap must not blur first */
+      b.addEventListener('click', function () { inp.value = b.getAttribute('data-v'); sugHide(); keep(); inp.blur(); });
+    });
+  }
+  function sugBind(inp) {
+    inp.addEventListener('focus', function () { try { inp.select(); } catch (e) {} sugShow(inp, true); });
+    inp.addEventListener('input', function () { sugShow(inp, false); });
+    inp.addEventListener('blur', function () { setTimeout(function () { if (sugFor === inp) sugHide(); }, 150); });
+  }
+  document.addEventListener('pointerdown', function (e) { if (sugEl && !e.target.closest('.sug') && e.target !== sugFor) sugHide(); });
+  window.addEventListener('resize', function () { if (sugFor) sugShow(sugFor, true); });
   function drawTabs() {
     $('cats').innerHTML = CATS.map(function (c) { return '<button class="cat' + (c.k === 'pkg' ? ' pkg' : '') + (c.k === CUR ? ' on' : '') + '" data-c="' + c.k + '">' + IC[c.k] + '<span>' + esc(t(c.k)) + '</span></button>'; }).join('');
     $('tabs').innerHTML = CATS.map(function (c) { return '<button class="tab' + (c.k === CUR ? ' on' : '') + '" data-c="' + c.k + '">' + IC[c.k] + '<span>' + esc(t(c.k)) + '</span></button>'; }).join('');
