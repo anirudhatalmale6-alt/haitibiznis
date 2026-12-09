@@ -154,7 +154,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     method_required: 'Chwazi kijan lajan an te voye (Zelle, bank…).', bad_amount: 'Mete yon montan valab.', date_required: 'Mete dat peman an.',
     reference_required: 'Mete referans konfimasyon an (Zelle / bank) pou yon peman ki fèt.', bad_url: 'Lyen an pa valab (li dwe kòmanse ak https://).',
     link_required: 'Mete lyen afilye a anvan w limen patnè a.', category_required: 'Chwazi omwen yon kategori.', partner_name_required: 'Mete non patnè a.',
-    key_required: 'Mete non patnè a.', name_required: 'Mete non ou nan konsòl la.',
+    key_required: 'Mete non patnè a.', on_required: 'Chwazi LIMEN oswa ETENN.', name_required: 'Mete non ou nan konsòl la.',
     name_and_docs_required: 'Chwazi dokiman pou korije a.', name_and_date_required: 'Mete yon dat valab.', too_large: 'Foto a twò gwo.'
   };
   function req(method, path, body){
@@ -861,9 +861,11 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   function m2(n, c){ return (c === 'USD' ? 'USD ' : 'HTG ') + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: c === 'USD' ? 2 : 0, maximumFractionDigits: 2 }); }
   function loadTike(){
     $('counts').textContent = '';
-    $('list').innerHTML = '<h3 style="margin:6px 0">🤝 Patnè afilye (Expedia, Uber…)</h3><div id="tkP"><div class="box">Ap chaje…</div></div>' +
+    $('list').innerHTML = '<div id="tkIntl"><div class="box">Ap chaje…</div></div>' +
+      '<h3 style="margin:18px 0 6px">🤝 Patnè afilye (Expedia, Uber…)</h3><div id="tkP"><div class="box">Ap chaje…</div></div>' +
       '<h3 style="margin:22px 0 6px">💸 Peman òganizatè yo</h3><div id="tkPay"><div class="box">Ap chaje…</div></div>';
     loadPayouts().catch(function(e){ $('tkPay').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
+    loadIntl().catch(function(e){ $('tkIntl').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
     return loadPartners();
   }
   function loadPartners(){
@@ -921,6 +923,26 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         req('POST', '/api/partners/admin', { name: $('tnN').value.trim(), icon: $('tnI').value.trim() || '🔗', url: $('tnU').value.trim(), categories: cs, by: who })
           .then(function(){ m.className = 'msg ok'; m.textContent = '✅ Patnè a ajoute (ETENN). Limen l lè lyen an apwouve.'; setTimeout(function(){ loadPartners().catch(function(){}); }, 800); })
           .catch(function(x){ m.className = 'msg err'; m.textContent = x.message; });
+      };
+    });
+  }
+  /* International (USD) ticket sales switch - OFF until Jeffery approves. Logged with the name. */
+  function loadIntl(){
+    return req('GET', '/api/events/admin/intl-sales').then(function(d){
+      var on = !!d.on;
+      $('tkIntl').innerHTML = '<div class="box" style="border-left:5px solid ' + (on ? '#12A150' : '#D21034') + '"><b style="font-size:1rem">🌎 Lavant tikè entènasyonal (USD): ' + (on ? '✅ LIMEN' : '⛔ ETENN') + '</b>' +
+        '<div style="font-size:.84rem;color:#64748B;margin-top:4px;line-height:1.5">Lè l ETENN, evènman andeyò Ayiti yo parèt men moun pa ka achte tikè peye (tikè gratis mache). Ayiti pa chanje ditou. ' +
+        d.publishedIntlEvents + ' evènman andeyò Ayiti pibliye kounye a.</div>' +
+        ((d.history || []).length ? '<div style="font-size:.78rem;margin-top:6px;line-height:1.5">' + d.history.map(function(h){ return '🕘 ' + esc(fmt(h.at)) + ' · ' + esc(whoLabel(h.by)) + ' · ' + (h.on ? 'LIMEN' : 'ETENN'); }).join('<br>') + '</div>' : '') +
+        (d.forcedByEnv ? '<div class="msg err">Sèvè a fòse l LIMEN (TL_INTL_SALES).</div>' :
+        '<button class="btn full" id="tkIntlB" style="margin-top:10px;background:' + (on ? '#64748B' : '#12A150') + '">' + (on ? '⛔ Etenn lavant entènasyonal' : '✅ Limen lavant entènasyonal') + '</button>') +
+        '<div class="msg" id="tkIntlM"></div></div>';
+      var b = $('tkIntlB'); if (!b) return;
+      b.onclick = function(){
+        if (!confirm(on ? 'ETENN lavant tikè entènasyonal yo?' : 'LIMEN lavant tikè entènasyonal yo?\nSe sèlman apre Jeffery apwouve tès final yo.')) return;
+        b.disabled = true;
+        req('POST', '/api/events/admin/intl-sales', { on: !on, by: who }).then(function(){ loadIntl(); })
+          .catch(function(x){ b.disabled = false; $('tkIntlM').className = 'msg err'; $('tkIntlM').textContent = x.message; });
       };
     });
   }
