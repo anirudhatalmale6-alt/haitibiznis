@@ -946,7 +946,9 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         '<input id="tkTpTok" type="password" autocomplete="off" placeholder="Kole token an la" style="margin-top:10px">' +
         '<button class="btn full" id="tkTpB" style="margin-top:8px">' + (d.tokenSet ? '🔁 Ranplase token an' : '💾 Anrejistre token an') + '</button>' +
         ((d.history || []).length ? '<div style="font-size:.78rem;margin-top:6px;line-height:1.5">' + d.history.map(function(h){ return '🕘 ' + esc(fmt(h.at)) + ' · ' + esc(whoLabel(h.by)) + ' · ' + esc(h.change); }).join('<br>') + '</div>' : '') +
-        '<div class="msg" id="tkTpM"></div></div>';
+        '<div class="msg" id="tkTpM"></div></div>' +
+        '<div class="box" id="tkAl" style="margin-top:8px">Ap chaje alèt pri yo…</div>';
+      loadAlerts();
       $('tkTpB').onclick = function(){
         var t = $('tkTpTok').value.trim(), m = $('tkTpM'), b = $('tkTpB');
         if (!t) { m.className = 'msg err'; m.textContent = 'Kole token an anvan.'; return; }
@@ -955,6 +957,22 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
           .catch(function(x){ b.disabled = false; m.className = 'msg err'; m.textContent = x.message; });
       };
     });
+  }
+  /* TouPaTou price-drop alerts: counts + the WhatsApp template (Meta must approve it before any WhatsApp alert goes out). */
+  function loadAlerts(){
+    return req('GET', '/api/toupatou/admin/alerts').then(function(d){
+      var wa = d.whatsapp || {}, tl = wa.templates || [];
+      var st = !wa.configured ? 'WhatsApp Business pa konfigire sou sèvè a.' : (tl.length ? tl.map(function(x){ return x.language + ': ' + (x.status === 'APPROVED' ? '✅ apwouve' : (x.status === 'REJECTED' ? '❌ refize' : '⏳ ' + x.status)); }).join(' · ') : 'Modèl la poko soumèt bay Meta.');
+      $('tkAl').innerHTML = '<b>🔔 Alèt pri TouPaTou</b><div style="font-size:.86rem;margin-top:4px;line-height:1.6">' + d.active + ' aktif · ' + d.total + ' an tout · ' + d.alertsSent + ' mesaj voye</div>' +
+        '<div style="font-size:.84rem;color:#64748B;margin-top:4px">WhatsApp (modèl "toupatou_price_drop"): ' + esc(st) + (wa.error ? ' ' + esc(wa.error) : '') + '</div>' +
+        (wa.configured && !tl.some(function(x){ return x.status === 'APPROVED' || x.status === 'PENDING'; }) ? '<button class="btn full" id="tkWaB" style="margin-top:8px">📨 Soumèt modèl WhatsApp la bay Meta</button>' : '') + '<div class="msg" id="tkWaM"></div>';
+      var b = $('tkWaB'); if (b) b.onclick = function(){
+        b.disabled = true; req('POST', '/api/toupatou/admin/wa-template', { by: who }).then(function(r){
+          $('tkWaM').className = 'msg'; $('tkWaM').textContent = (r.results || []).map(function(x){ return x.language + ': ' + (x.ok ? 'soumèt ✅ ' + (x.status || '') : '❌ ' + x.error); }).join(' · ');
+          setTimeout(loadAlerts, 4000);
+        }).catch(function(x){ b.disabled = false; $('tkWaM').className = 'msg err'; $('tkWaM').textContent = x.message; });
+      };
+    }).catch(function(e){ $('tkAl').innerHTML = '<span class="msg err">' + esc(e.message) + '</span>'; });
   }
   /* International (USD) ticket sales switch - OFF until Jeffery approves. Logged with the name. */
   function loadIntl(){
