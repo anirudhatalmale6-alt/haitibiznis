@@ -155,6 +155,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     reference_required: 'Mete referans konfimasyon an (Zelle / bank) pou yon peman ki fèt.', bad_url: 'Lyen an pa valab (li dwe kòmanse ak https://).',
     link_required: 'Mete lyen afilye a anvan w limen patnè a.', category_required: 'Chwazi omwen yon kategori.', partner_name_required: 'Mete non patnè a.',
     key_required: 'Mete non patnè a.', on_required: 'Chwazi LIMEN oswa ETENN.', name_required: 'Mete non ou nan konsòl la.',
+    token_rejected: 'Travelpayouts refize token sa a. Tcheke ou kopye l nèt (Profile > API token).', bad_format: 'Token an pa sanble ak yon token Travelpayouts (lèt ak chif sèlman).',
     name_and_docs_required: 'Chwazi dokiman pou korije a.', name_and_date_required: 'Mete yon dat valab.', too_large: 'Foto a twò gwo.'
   };
   function req(method, path, body){
@@ -862,10 +863,12 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   function loadTike(){
     $('counts').textContent = '';
     $('list').innerHTML = '<div id="tkIntl"><div class="box">Ap chaje…</div></div>' +
+      '<h3 style="margin:18px 0 6px">🛫 TouPaTou · Travelpayouts</h3><div id="tkTp"><div class="box">Ap chaje…</div></div>' +
       '<h3 style="margin:18px 0 6px">🤝 Patnè afilye (Expedia, Uber…)</h3><div id="tkP"><div class="box">Ap chaje…</div></div>' +
       '<h3 style="margin:22px 0 6px">💸 Peman òganizatè yo</h3><div id="tkPay"><div class="box">Ap chaje…</div></div>';
     loadPayouts().catch(function(e){ $('tkPay').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
     loadIntl().catch(function(e){ $('tkIntl').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
+    loadTp().catch(function(e){ $('tkTp').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
     return loadPartners();
   }
   function loadPartners(){
@@ -928,6 +931,28 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         req('POST', '/api/partners/admin', { name: $('tnN').value.trim(), icon: $('tnI').value.trim() || '🔗', url: $('tnU').value.trim(), categories: cs, by: who })
           .then(function(){ m.className = 'msg ok'; m.textContent = '✅ Patnè a ajoute (ETENN). Limen l lè lyen an apwouve.'; setTimeout(function(){ loadPartners().catch(function(){}); }, 800); })
           .catch(function(x){ m.className = 'msg err'; m.textContent = x.message; });
+      };
+    });
+  }
+  /* TouPaTou - Travelpayouts API token (Dec 2026). Jeffery: "instructions to securely provide the API token".
+     Typed here, sent once over HTTPS with the console code, tested against Travelpayouts, stored ENCRYPTED on the
+     server. It is never shown again - only "ends with …1234". Powers the TouPaTou price calendar + airport comparison. */
+  function loadTp(){
+    return req('GET', '/api/toupatou/admin/tp').then(function(d){
+      $('tkTp').innerHTML = '<div class="box" style="border-left:5px solid ' + (d.tokenSet ? '#12A150' : '#F59E0B') + '">' +
+        '<b style="font-size:1rem">🔑 Travelpayouts API token: ' + (d.tokenSet ? '✅ anrejistre' + (d.tokenTail ? ' (fini ak …' + esc(d.tokenTail) + ')' : '') : '⚠️ poko mete') + '</b>' +
+        '<div style="font-size:.84rem;color:#64748B;margin-top:4px;line-height:1.5">Pou kalandriye pri ak konparezon ayewopò sou TouPaTou. Travelpayouts &gt; Profile &gt; API token. ' +
+        'Li sere chifre sou sèvè a, pèsonn pa ka wè l ankò isit la. Marker ' + esc(d.marker) + ' · Project ' + esc(d.trs) + '.</div>' +
+        '<input id="tkTpTok" type="password" autocomplete="off" placeholder="Kole token an la" style="margin-top:10px">' +
+        '<button class="btn full" id="tkTpB" style="margin-top:8px">' + (d.tokenSet ? '🔁 Ranplase token an' : '💾 Anrejistre token an') + '</button>' +
+        ((d.history || []).length ? '<div style="font-size:.78rem;margin-top:6px;line-height:1.5">' + d.history.map(function(h){ return '🕘 ' + esc(fmt(h.at)) + ' · ' + esc(whoLabel(h.by)) + ' · ' + esc(h.change); }).join('<br>') + '</div>' : '') +
+        '<div class="msg" id="tkTpM"></div></div>';
+      $('tkTpB').onclick = function(){
+        var t = $('tkTpTok').value.trim(), m = $('tkTpM'), b = $('tkTpB');
+        if (!t) { m.className = 'msg err'; m.textContent = 'Kole token an anvan.'; return; }
+        b.disabled = true; m.className = 'msg'; m.textContent = 'Ap teste token an ak Travelpayouts…';
+        req('POST', '/api/toupatou/admin/tp', { token: t, by: who }).then(function(){ $('tkTpTok').value = ''; loadTp(); })
+          .catch(function(x){ b.disabled = false; m.className = 'msg err'; m.textContent = x.message; });
       };
     });
   }
