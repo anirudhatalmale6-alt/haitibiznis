@@ -155,6 +155,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     reference_required: 'Mete referans konfimasyon an (Zelle / bank) pou yon peman ki fèt.', bad_url: 'Lyen an pa valab (li dwe kòmanse ak https://).',
     link_required: 'Mete lyen afilye a anvan w limen patnè a.', category_required: 'Chwazi omwen yon kategori.', partner_name_required: 'Mete non patnè a.',
     key_required: 'Mete non patnè a.', on_required: 'Chwazi LIMEN oswa ETENN.', name_required: 'Mete non ou nan konsòl la.',
+    impact_rejected: 'Impact refize Account SID/Auth Token sa yo. Kopye yo nèt nan Impact > Settings > API.', impact_bad_sid: 'Account SID la pa sanble ak yon Account SID Impact (lèt ak chif sèlman).',
+    impact_bad_token: 'Auth Token lan pa sanble ak yon token Impact.', impact_not_set: 'Mete Account SID ak Auth Token Impact la anvan.', impact_unreachable: 'Impact pa reponn kounye a. Eseye ankò nan kèk minit.',
     token_rejected: 'Travelpayouts refize token sa a. Tcheke ou kopye l nèt (Profile > API token).', bad_format: 'Token an pa sanble ak yon token Travelpayouts (lèt ak chif sèlman).',
     name_and_docs_required: 'Chwazi dokiman pou korije a.', name_and_date_required: 'Mete yon dat valab.', too_large: 'Foto a twò gwo.'
   };
@@ -864,11 +866,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     $('counts').textContent = '';
     $('list').innerHTML = '<div id="tkIntl"><div class="box">Ap chaje…</div></div>' +
       '<h3 style="margin:18px 0 6px">🛫 TouPaTou · Travelpayouts</h3><div id="tkTp"><div class="box">Ap chaje…</div></div>' +
+      '<h3 style="margin:18px 0 6px">🔗 TouPaTou · Impact.com</h3><div id="tkIm"><div class="box">Ap chaje…</div></div>' +
       '<h3 style="margin:18px 0 6px">🤝 Patnè afilye (Expedia, Uber…)</h3><div id="tkP"><div class="box">Ap chaje…</div></div>' +
       '<h3 style="margin:22px 0 6px">💸 Peman òganizatè yo</h3><div id="tkPay"><div class="box">Ap chaje…</div></div>';
     loadPayouts().catch(function(e){ $('tkPay').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
     loadIntl().catch(function(e){ $('tkIntl').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
     loadTp().catch(function(e){ $('tkTp').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
+    loadImpact().catch(function(e){ $('tkIm').innerHTML = '<div class="box msg err">' + esc(e.message) + '</div>'; });
     return loadPartners();
   }
   function loadPartners(){
@@ -955,6 +959,45 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         b.disabled = true; m.className = 'msg'; m.textContent = 'Ap teste token an ak Travelpayouts…';
         req('POST', '/api/toupatou/admin/tp', { token: t, by: who }).then(function(){ $('tkTpTok').value = ''; loadTp(); })
           .catch(function(x){ b.disabled = false; m.className = 'msg err'; m.textContent = x.message; });
+      };
+    });
+  }
+  /* TouPaTou - Impact.com partner API (Dec 2026). Jeffery created the token "TouPaTou Global API" (v16) and asked for
+     "a secure admin-only configuration field ... stored server-side, just like Travelpayouts". Same rules: tested with
+     Impact first, stored ENCRYPTED, never shown again. The audit button only READS the account (nothing is changed). */
+  function loadImpact(){
+    return req('GET', '/api/toupatou/admin/impact').then(function(d){
+      $('tkIm').innerHTML = '<div class="box" style="border-left:5px solid ' + (d.set ? '#12A150' : '#F59E0B') + '">' +
+        '<b style="font-size:1rem">🔑 Impact.com API: ' + (d.set ? '✅ anrejistre' + (d.sidHint ? ' (SID ' + esc(d.sidHint) + ', token …' + esc(d.tokenTail) + ')' : '') : '⚠️ poko mete') + '</b>' +
+        '<div style="font-size:.84rem;color:#64748B;margin-top:4px;line-height:1.5">Impact &gt; Settings (⚙️) &gt; API &gt; "TouPaTou Global API": kopye <b>Account SID</b> ak <b>Auth Token</b>. ' +
+        'Yo sere chifre sou sèvè a, pèsonn pa ka wè yo ankò isit la.</div>' +
+        '<input id="tkImSid" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Account SID" style="margin-top:10px">' +
+        '<input id="tkImTok" type="password" autocomplete="off" placeholder="Auth Token" style="margin-top:8px">' +
+        '<button class="btn full" id="tkImB" style="margin-top:8px">' + (d.set ? '🔁 Ranplase yo' : '💾 Anrejistre yo') + '</button>' +
+        (d.set ? '<button class="btn full" id="tkImA" style="margin-top:8px;background:#0F172A">🔍 Odit kont Impact la (li sèlman)</button>' : '') +
+        ((d.history || []).length ? '<div style="font-size:.78rem;margin-top:6px;line-height:1.5">' + d.history.map(function(h){ return '🕘 ' + esc(fmt(h.at)) + ' · ' + esc(whoLabel(h.by)) + ' · ' + esc(h.change); }).join('<br>') + '</div>' : '') +
+        '<div class="msg" id="tkImM"></div><div id="tkImR"></div></div>';
+      $('tkImB').onclick = function(){
+        var sid = $('tkImSid').value.trim(), t = $('tkImTok').value.trim(), m = $('tkImM'), b = $('tkImB');
+        if (!sid || !t) { m.className = 'msg err'; m.textContent = 'Kole Account SID AK Auth Token lan.'; return; }
+        b.disabled = true; m.className = 'msg'; m.textContent = 'Ap teste yo ak Impact…';
+        req('POST', '/api/toupatou/admin/impact', { sid: sid, token: t, by: who }).then(function(){ $('tkImSid').value = ''; $('tkImTok').value = ''; loadImpact(); })
+          .catch(function(x){ b.disabled = false; m.className = 'msg err'; m.textContent = x.message; });
+      };
+      var a = $('tkImA'); if (a) a.onclick = function(){
+        a.disabled = true; $('tkImR').innerHTML = '<div class="msg">Ap li kont Impact la…</div>';
+        req('GET', '/api/toupatou/admin/impact/audit').then(function(r){
+          function sec(t, o, body){ return '<div style="margin-top:8px"><b>' + t + ':</b> ' + (o && o.error ? '⚠️ ' + esc(o.status === 403 ? 'token an pa gen dwa sa a (scope)' : o.error) : body(o)) + '</div>'; }
+          var pr = r.programs || {};
+          $('tkImR').innerHTML = '<div style="font-size:.84rem;line-height:1.55;margin-top:6px">' +
+            sec('Pwogram ou ladan yo', pr, function(o){ return o.total + (o.list.length ? '<br>' + o.list.map(function(c){ return '• ' + esc(c.name) + ' (#' + esc(c.id) + ') · ' + esc(c.status) + (c.deeplinks ? ' · deep link ✅' : ''); }).join('<br>') : ''); }) +
+            sec('Katalòg pwodwi', r.catalogs, function(o){ return o.total + (o.list.length ? '<br>' + o.list.slice(0, 15).map(function(c){ return '• ' + esc(c.name) + ' · ' + esc(c.campaign); }).join('<br>') : ''); }) +
+            sec('Kòd rabè', r.promoCodes, function(o){ return o.total + (o.sample.length ? ' · ' + o.sample.map(function(c){ return esc(c.code) + ' (' + esc(c.campaign) + ')'; }).join(', ') : ''); }) +
+            sec('Pwomosyon', r.promotions, function(o){ return String(o.total); }) +
+            sec('Ads / bànyè', r.ads, function(o){ return String(o.total); }) +
+            sec('Rapò disponib', r.reports, function(o){ return o.total + (o.list.length ? '<br>' + o.list.slice(0, 12).map(function(c){ return '• ' + esc(c.name); }).join('<br>') : ''); }) + '</div>';
+          a.disabled = false;
+        }).catch(function(x){ a.disabled = false; $('tkImR').innerHTML = '<div class="msg err">' + esc(x.message) + '</div>'; });
       };
     });
   }
