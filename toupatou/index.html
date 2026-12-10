@@ -63,6 +63,30 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .f input[type=date]{font-size:.86rem;min-height:22px}
 .f input[type=date]::-webkit-calendar-picker-indicator{margin-left:0;padding:0;opacity:.7}
 html,body{overflow-x:hidden}
+#cal{margin-top:14px;border-top:1.5px dashed var(--line);padding-top:12px}
+.cal-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.cal-h b{font-size:1rem;color:var(--ink)}
+.cal-h button{border:1.5px solid var(--line);background:#fff;border-radius:10px;width:36px;height:36px;font-size:1.1rem;font-weight:800;color:var(--navy);cursor:pointer}
+.cal-sub{font-size:.78rem;color:var(--light);margin:3px 0 8px}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-g .dw{font-size:.66rem;font-weight:800;color:var(--muted);text-align:center;text-transform:uppercase}
+.cal-g button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:5px 0 4px;min-height:48px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--ink)}
+.cal-g button b{font-size:.8rem}
+.cal-g button small{font-size:.66rem;font-weight:700;color:var(--light)}
+.cal-g button.lo{background:#E7F7EE;border-color:#38B26B}.cal-g button.lo small{color:#167A40}
+.cal-g button.mid small{color:#8A6D00}
+.cal-g button.best{outline:2.5px solid #12A150;outline-offset:-1px}
+.cal-g button.sel{background:var(--navy);border-color:var(--navy);color:#fff}.cal-g button.sel small{color:#C9D4FF}
+.cal-g button:disabled{opacity:.35;cursor:default}
+.cal-g .na small{color:var(--muted)}
+.cmp{margin-top:12px}
+.cmp b.t{display:block;font-size:.92rem;color:var(--ink);margin-bottom:6px}
+.cmp-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cmp-l button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px;text-align:left;font:inherit;cursor:pointer;min-width:0}
+.cmp-l button b{display:block;font-size:.88rem;color:var(--ink)}
+.cmp-l button small{font-size:.74rem;color:var(--light)}
+.cmp-l button.win{border-color:#12A150;background:#E7F7EE}
+.cmp-l button.win small{color:#167A40;font-weight:700}
 .sug{position:absolute;z-index:60;background:#fff;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 14px 34px rgba(11,31,92,.18);max-height:280px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px}
 .sug button{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 12px;font:inherit;font-weight:600;font-size:.95rem;color:var(--ink);border-radius:10px;cursor:pointer}
 .sug button:active,.sug button:hover{background:#F1F4FA}
@@ -147,6 +171,7 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     <div id="form"></div>
     <button class="go" id="go"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><span data-t="go">Chèche</span></button>
     <div class="via" id="via"></div>
+    <div id="cal" hidden></div>
   </section>
 
   <!-- honest promises only -->
@@ -249,6 +274,12 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     soon: { ht: 'Byento: nou ap tann patnè apwouve pou sèvis sa a.', en: 'Coming soon: we are waiting for an approved partner for this service.', fr: 'Bientôt : nous attendons un partenaire approuvé pour ce service.', es: 'Pronto: esperamos un socio aprobado para este servicio.', pt: 'Em breve: aguardamos um parceiro aprovado para este serviço.' },
     opened: { ht: '{p} louvri nan yon lòt onglè. Fini rechèch ou a la: {s}', en: '{p} opened in a new tab. Finish your search there: {s}', fr: '{p} s’est ouvert dans un nouvel onglet. Terminez votre recherche : {s}', es: '{p} se abrió en otra pestaña. Termina tu búsqueda allí: {s}', pt: '{p} abriu em outra aba. Termine sua pesquisa lá: {s}' },
     opened2: { ht: '{p} louvri ak rechèch ou a nan yon lòt onglè.', en: '{p} opened with your search in a new tab.', fr: '{p} s’est ouvert avec votre recherche.', es: '{p} se abrió con tu búsqueda.', pt: '{p} abriu com a sua pesquisa.' },
+    calT: { ht: 'Jou ki pi bon mache', en: 'Cheapest days', fr: 'Jours les moins chers', es: 'Días más baratos', pt: 'Dias mais baratos' },
+    calSub: { ht: 'Pri "apati" yon sèl vwayaj, dapre rechèch resan. Rechèch la montre pri jodi a.', en: 'One-way "from" prices seen in recent searches. Your search shows today\'s live price.', fr: 'Prix « à partir de » en aller simple, vus dans des recherches récentes. La recherche affiche le prix du jour.', es: 'Precios "desde" solo ida, vistos en búsquedas recientes. Tu búsqueda muestra el precio actual.', pt: 'Preços "a partir de" só ida, vistos em buscas recentes. A busca mostra o preço atual.' },
+    calNone: { ht: 'Pa gen pri pou mwa sa a ankò. Eseye yon lòt mwa.', en: 'No prices for this month yet. Try another month.', fr: 'Pas encore de prix pour ce mois. Essayez un autre mois.', es: 'Aún no hay precios para este mes. Prueba otro mes.', pt: 'Ainda sem preços para este mês. Tente outro mês.' },
+    cmpT: { ht: 'Konpare ayewopò yo', en: 'Compare nearby airports', fr: 'Comparer les aéroports proches', es: 'Compara aeropuertos cercanos', pt: 'Compare aeroportos próximos' },
+    cmpBest: { ht: 'Pi bon mache', en: 'Cheapest', fr: 'Le moins cher', es: 'Más barato', pt: 'Mais barato' },
+    from$: { ht: 'apati', en: 'from', fr: 'dès', es: 'desde', pt: 'a partir de' },
     needFrom: { ht: 'Chwazi ayewopò depa a nan lis la.', en: 'Choose the departure airport from the list.', fr: 'Choisissez l’aéroport de départ dans la liste.', es: 'Elige el aeropuerto de salida de la lista.', pt: 'Escolha o aeroporto de partida na lista.' },
     needTo: { ht: 'Chwazi ayewopò destinasyon an nan lis la.', en: 'Choose the destination airport from the list.', fr: 'Choisissez l’aéroport d’arrivée dans la liste.', es: 'Elige el aeropuerto de destino de la lista.', pt: 'Escolha o aeroporto de destino na lista.' },
     needDate: { ht: 'Chwazi dat yo.', en: 'Choose your dates.', fr: 'Choisissez vos dates.', es: 'Elige tus fechas.', pt: 'Escolha as datas.' },
@@ -355,7 +386,10 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     $('go').disabled = !sv; $('go').style.opacity = sv ? '' : '.5';
     $('via').textContent = sv ? t('viaP').replace('{p}', sv.name) : '';
     document.querySelectorAll('#form [data-sug]').forEach(sugBind);
-    var sw = $('swap'); if (sw) sw.onclick = function () { var a = $('fFrom'), b = $('fTo'), x = a.value; a.value = b.value; b.value = x; };
+    ['fFrom', 'fTo'].forEach(function (id) { var e = $(id); if (e) e.addEventListener('change', function () { drawCal(); }); });
+    var fs = $('fStart'); if (fs) fs.addEventListener('change', function () { if (val('fStart')) { CAL.month = val('fStart').slice(0, 7); drawCal(); } });
+    setTimeout(drawCal, 0);
+    var sw = $('swap'); if (sw) sw.onclick = function () { var a = $('fFrom'), b = $('fTo'), x = a.value; a.value = b.value; b.value = x; keep(); drawCal(); };
     document.querySelectorAll('[data-trip]').forEach(function (b) { b.onclick = function () { TRIP = b.getAttribute('data-trip'); keep(); drawForm(); }; });
   }
   /* SUGGESTIONS (Jeffery 9 Dec: "they already written ... I had to delete then write"): the phone's own list only shows
@@ -376,7 +410,7 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     sugEl.innerHTML = hits.map(function (a) { var m = /^(.*?)\s*(\([A-Z]{3}\))$/.exec(a); return '<button type="button" data-v="' + esc(a) + '">' + (m ? esc(m[1]) + ' <small>' + esc(m[2]) + '</small>' : esc(a)) + '</button>'; }).join('');
     sugEl.querySelectorAll('button').forEach(function (b) {
       b.addEventListener('pointerdown', function (e) { e.preventDefault(); });       /* keep focus: the tap must not blur first */
-      b.addEventListener('click', function () { inp.value = b.getAttribute('data-v'); sugHide(); keep(); inp.blur(); });
+      b.addEventListener('click', function () { inp.value = b.getAttribute('data-v'); sugHide(); keep(); inp.blur(); if (inp.id === 'fFrom' || inp.id === 'fTo') drawCal(); });
     });
   }
   function sugBind(inp) {
@@ -488,6 +522,82 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     return hit;
   }
   /* the search: a partner's own search link when Jennifer has added one ({from} {to}...), else the partner's approved link */
+  /* ═══ PRICE CALENDAR + NEARBY AIRPORTS (10 Dec 2026) ══════════════════════════════════════════════════════════
+     Jeffery: "make the price calendar prominent and allow customers to easily compare alternative airports such as
+     PAP, CAP, MIA and FLL." Data: our server (/api/toupatou/*) asks the Travelpayouts Data API with the token Jeffery
+     saved in the console - CACHED prices from recent searches, so every figure says "from" and the search itself
+     shows the live price. No token yet / no data → the block simply stays hidden (never an invented price). */
+  var CAL = { month: '', req: 0 };
+  var NEAR = { PAP: ['PAP', 'CAP'], CAP: ['PAP', 'CAP'], MIA: ['MIA', 'FLL'], FLL: ['MIA', 'FLL'], NYC: ['JFK', 'EWR'], JFK: ['JFK', 'EWR'], EWR: ['JFK', 'EWR'],
+    PAR: ['CDG', 'ORY'], CDG: ['CDG', 'ORY'], ORY: ['CDG', 'ORY'], SDQ: ['SDQ', 'PUJ'], PUJ: ['SDQ', 'PUJ'], ORL: ['MCO', 'FLL'], MCO: ['MCO', 'FLL'] };
+  function loc() { return { ht: 'fr-FR', fr: 'fr-FR', en: 'en-US', es: 'es-ES', pt: 'pt-BR' }[LANG] || 'en-US'; }
+  function monthAdd(m, n) { var d = new Date(m + '-15T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + n); return d.toISOString().slice(0, 7); }
+  function airLabel(c) { var a = AIRPORTS.filter(function (x) { return x.indexOf('(' + c + ')') >= 0; })[0]; return a || c; }
+  function drawCal() {
+    var box = $('cal'); if (!box) return;
+    var o = code(val('fFrom')), d = code(val('fTo'));
+    if (CUR !== 'flights' || !/^[A-Z]{3}$/.test(o) || !/^[A-Z]{3}$/.test(d) || o === d) { box.hidden = true; return; }
+    var nowM = today(0).slice(0, 7);
+    if (!CAL.month || CAL.month < nowM) CAL.month = (val('fStart') || today(0)).slice(0, 7);
+    var my = ++CAL.req, m = CAL.month;
+    fetch(API + '/api/toupatou/prices?' + qs({ origin: o, destination: d, month: m, currency: 'usd' }))
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (j) { if (my === CAL.req) { renderCal(j, o, d); drawCmp(o, d, m, my); } })
+      .catch(function () { if (my === CAL.req) box.hidden = true; });
+  }
+  function renderCal(j, o, d) {
+    var box = $('cal'), m = j.month, days = {}, prices = [];
+    (j.days || []).forEach(function (x) { days[x.date] = x; prices.push(x.price); });
+    prices.sort(function (a, b) { return a - b; });
+    var lo = prices.length ? prices[Math.floor((prices.length - 1) / 3)] : 0, hi = prices.length ? prices[Math.floor(2 * (prices.length - 1) / 3)] : 0;
+    var best = j.cheapest ? j.cheapest.date : '', sel = val('fStart'), td = today(0);
+    var first = new Date(m + '-01T12:00:00Z'), dow = (first.getUTCDay() + 6) % 7, n = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+    var wd = [], ref = new Date('2027-01-04T12:00:00Z');        /* a Monday */
+    for (var i = 0; i < 7; i++) wd.push(new Date(ref.getTime() + i * 864e5).toLocaleDateString(loc(), { weekday: 'narrow', timeZone: 'UTC' }));
+    var h = '<div class="cal-h"><button type="button" data-mv="-1" aria-label="‹"' + (m <= td.slice(0, 7) ? ' disabled style="opacity:.35"' : '') + '>‹</button>' +
+      '<div style="text-align:center;min-width:0"><b>📅 ' + esc(t('calT')) + ' · ' + esc(o) + ' → ' + esc(d) + '</b><div class="cal-sub" style="margin:0">' +
+      esc(first.toLocaleDateString(loc(), { month: 'long', year: 'numeric', timeZone: 'UTC' })) + (j.cheapest ? ' · ' + esc(t('cmpBest')) + ' $' + j.cheapest.price : '') + '</div></div>' +
+      '<button type="button" data-mv="1" aria-label="›"' + (m >= monthAdd(td.slice(0, 7), 11) ? ' disabled style="opacity:.35"' : '') + '>›</button></div>' +
+      '<div class="cal-sub">' + esc(t('calSub')) + '</div><div class="cal-g">' + wd.map(function (w) { return '<span class="dw">' + esc(w) + '</span>'; }).join('');
+    for (i = 0; i < dow; i++) h += '<span></span>';
+    for (var k = 1; k <= n; k++) {
+      var ds = m + '-' + (k < 10 ? '0' : '') + k, x = days[ds], past = ds < td;
+      var cls = (x ? (x.price <= lo ? 'lo' : (x.price <= hi ? 'mid' : '')) : 'na') + (ds === best ? ' best' : '') + (ds === sel ? ' sel' : '');
+      h += '<button type="button" class="' + cls + '" data-day="' + ds + '"' + (past ? ' disabled' : '') + '><b>' + k + '</b><small>' + (x ? '$' + x.price : '·') + '</small></button>';
+    }
+    h += '</div>' + (prices.length ? '' : '<div class="cal-sub" style="margin-top:6px">' + esc(t('calNone')) + '</div>') + '<div class="cmp" id="cmp"></div>';
+    box.innerHTML = h; box.hidden = false;
+    box.querySelectorAll('[data-mv]').forEach(function (b) { b.onclick = function () { CAL.month = monthAdd(CAL.month, +b.getAttribute('data-mv')); drawCal(); }; });
+    box.querySelectorAll('[data-day]').forEach(function (b) {
+      b.onclick = function () {
+        var ds = b.getAttribute('data-day'), s0 = $('fStart'), e0 = $('fEnd'), old = val('fStart'), oldE = val('fEnd');
+        if (s0) s0.value = ds;
+        if (e0) { var len = (old && oldE && oldE > old) ? Math.round((new Date(oldE) - new Date(old)) / 864e5) : 7; if (!oldE || oldE <= ds) e0.value = plus(ds, len); }
+        keep(); box.querySelectorAll('.sel').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel');
+        $('go').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+    });
+  }
+  function drawCmp(o, d, m, my) {
+    var go = NEAR[o] || [o], gd = NEAR[d] || [d];
+    if (go.length < 2 && gd.length < 2) return;
+    fetch(API + '/api/toupatou/compare?' + qs({ origins: go.join(','), destinations: gd.join(','), month: m, currency: 'usd' }))
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (j) {
+        var el = $('cmp'); if (my !== CAL.req || !el) return;
+        var ps = (j.pairs || []).filter(function (p) { return p.price; });
+        if (ps.length < 2) return;
+        var win = ps.reduce(function (a, p) { return !a || p.price < a.price ? p : a; }, null);
+        el.innerHTML = '<b class="t">✈️ ' + esc(t('cmpT')) + '</b><div class="cmp-l">' + ps.map(function (p) {
+          var isW = p === win, dt = p.date ? new Date(p.date + 'T12:00:00Z').toLocaleDateString(loc(), { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+          return '<button type="button" class="' + (isW ? 'win' : '') + '" data-o="' + p.origin + '" data-d="' + p.destination + '"><b>' + p.origin + ' → ' + p.destination + '</b><small>' +
+            (isW ? '✓ ' + esc(t('cmpBest')) + ' · ' : '') + esc(t('from$')) + ' $' + p.price + (dt ? ' · ' + esc(dt) : '') + '</small></button>';
+        }).join('') + '</div>';
+        el.querySelectorAll('[data-o]').forEach(function (b) {
+          b.onclick = function () { $('fFrom').value = airLabel(b.getAttribute('data-o')); $('fTo').value = airLabel(b.getAttribute('data-d')); keep(); drawCal(); };
+        });
+      }).catch(function () {});
+  }
   /* open the provider's search. Synchronous window.open in the tap (phones block pop-ups opened later). */
   $('go').onclick = function () {
     keep();
