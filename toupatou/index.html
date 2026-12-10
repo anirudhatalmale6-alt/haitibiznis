@@ -63,6 +63,26 @@ svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-l
 .f input[type=date]{font-size:.86rem;min-height:22px}
 .f input[type=date]::-webkit-calendar-picker-indicator{margin-left:0;padding:0;opacity:.7}
 html,body{overflow-x:hidden}
+.ai{background:linear-gradient(160deg,#FFFFFF 0%,#F2F6FF 100%)}
+.ai-h{display:flex;gap:10px;align-items:center}.ai-i{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--teal));display:grid;place-items:center;font-size:1.2rem;flex:none}
+.ai-h b{display:block;font-size:1.05rem;color:var(--ink)}.ai-h small{color:var(--light);font-size:.82rem}
+.ai-in{display:flex;gap:8px;margin-top:10px}.ai-in textarea{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;font-size:.95rem;resize:none;color:var(--ink);background:#fff}
+.ai-in button{flex:none;width:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer}.ai-in button:disabled{opacity:.5}
+.ai-ex{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}.ai-ex button{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:.78rem;color:var(--text);cursor:pointer}
+.ai-msg{margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:11px 12px;font-size:.92rem;color:var(--text);line-height:1.45}
+.ai-msg.q{border-color:#F5C76B;background:#FFFBEF}
+.ai-opts{display:grid;gap:8px;margin-top:10px}.ai-opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;cursor:pointer;font:inherit;text-align:left;width:100%}
+.ai-opt b{display:block;color:var(--ink);font-size:.92rem}.ai-opt small{color:var(--light);font-size:.76rem}.ai-opt .pr{margin-left:auto;font-weight:800;color:#167A40;font-size:1.05rem;white-space:nowrap}
+.ai-opt.best{border-color:#12A150;background:#E7F7EE}
+.ai-note{font-size:.74rem;color:var(--muted);margin-top:8px;line-height:1.4}
+.alert-b{margin-top:12px;width:100%;border:1.5px dashed var(--blue);background:#F2F6FF;color:var(--blue);border-radius:14px;padding:11px;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}
+.sheet .fld{display:block;margin-top:10px}.sheet .fld span{display:block;font-size:.72rem;font-weight:800;color:var(--light);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.sheet .fld input{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font:inherit;font-size:1rem;box-sizing:border-box}
+.sheet .cons{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:.84rem;color:var(--text);line-height:1.4}.sheet .cons input{width:20px;height:20px;flex:none;margin:1px 0 0}
+.sheet .bt{width:100%;margin-top:14px;border:0;border-radius:14px;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:1rem;padding:13px;cursor:pointer}
+.sheet .bt.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.sheet .err{color:var(--red);font-size:.84rem;margin-top:8px}
+
 #cal{margin-top:14px;border-top:1.5px dashed var(--line);padding-top:12px}
 .cal-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
 .cal-h b{font-size:1rem;color:var(--ink)}
@@ -174,6 +194,14 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     <div id="cal" hidden></div>
   </section>
 
+  <!-- TouPaTou AI (Dec 2026): one sentence → real "from" prices (the AI itself never writes a price) -->
+  <section class="card ai" id="ai">
+    <div class="ai-h"><span class="ai-i">✨</span><div><b data-t="aiT">TouPaTou AI</b><small data-t="aiSub">Di nou kote, kilè ak bidjè w.</small></div></div>
+    <div class="ai-in"><textarea id="aiQ" rows="2" maxlength="600"></textarea><button type="button" id="aiGo" aria-label="➤">➤</button></div>
+    <div class="ai-ex" id="aiEx"></div>
+    <div id="aiOut"></div>
+  </section>
+
   <!-- honest promises only -->
   <div class="trust">
     <div><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span data-t="tr1">Peye an sekirite sou sit patnè a</span></div>
@@ -280,6 +308,38 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
     cmpT: { ht: 'Konpare ayewopò yo', en: 'Compare nearby airports', fr: 'Comparer les aéroports proches', es: 'Compara aeropuertos cercanos', pt: 'Compare aeroportos próximos' },
     cmpBest: { ht: 'Pi bon mache', en: 'Cheapest', fr: 'Le moins cher', es: 'Más barato', pt: 'Mais barato' },
     from$: { ht: 'apati', en: 'from', fr: 'dès', es: 'desde', pt: 'a partir de' },
+    aiT: { ht: 'TouPaTou AI', en: 'TouPaTou AI', fr: 'TouPaTou AI', es: 'TouPaTou AI', pt: 'TouPaTou AI' },
+    aiSub: { ht: 'Di nou kote, kilè ak bidjè w. N ap chèche pi bon pri a.', en: 'Tell us where, when and your budget. We find the best price.', fr: 'Dites-nous où, quand et votre budget. On cherche le meilleur prix.', es: 'Dinos adónde, cuándo y tu presupuesto. Buscamos el mejor precio.', pt: 'Diga para onde, quando e seu orçamento. Achamos o melhor preço.' },
+    aiPh: { ht: 'Ex: Mayami nan mwa janvye, bidjè 350 dola, 2 moun', en: 'E.g. Miami in January, budget $350, 2 people', fr: 'Ex. : Miami en janvier, budget 350 $, 2 personnes', es: 'Ej.: Miami en enero, presupuesto 350 $, 2 personas', pt: 'Ex.: Miami em janeiro, orçamento US$ 350, 2 pessoas' },
+    aiEx1: { ht: 'Pòtoprens → Mayami mwa pwochen', en: 'Port-au-Prince → Miami next month', fr: 'Port-au-Prince → Miami le mois prochain', es: 'Puerto Príncipe → Miami el mes que viene', pt: 'Porto Príncipe → Miami no mês que vem' },
+    aiEx2: { ht: 'Okap → New York pou Nwèl, 400 dola', en: 'Cap-Haïtien → New York for Christmas, $400', fr: 'Cap-Haïtien → New York pour Noël, 400 $', es: 'Cabo Haitiano → Nueva York en Navidad, 400 $', pt: 'Cabo Haitiano → Nova York no Natal, US$ 400' },
+    aiEx3: { ht: 'Miami → Pòtoprens an fevriye', en: 'Miami → Port-au-Prince in February', fr: 'Miami → Port-au-Prince en février', es: 'Miami → Puerto Príncipe en febrero', pt: 'Miami → Porto Príncipe em fevereiro' },
+    aiWait: { ht: 'N ap chèche…', en: 'Searching…', fr: 'Recherche…', es: 'Buscando…', pt: 'Buscando…' },
+    aiFail: { ht: 'AI a pa disponib kounye a. Itilize rechèch la pi wo a.', en: 'The AI is not available right now. Use the search above.', fr: 'L’IA n’est pas disponible pour le moment. Utilisez la recherche ci-dessus.', es: 'La IA no está disponible ahora. Usa la búsqueda de arriba.', pt: 'A IA não está disponível agora. Use a busca acima.' },
+    aiSlow: { ht: 'Twòp kesyon. Eseye ankò pita.', en: 'Too many questions. Try again later.', fr: 'Trop de questions. Réessayez plus tard.', es: 'Demasiadas preguntas. Inténtalo más tarde.', pt: 'Muitas perguntas. Tente mais tarde.' },
+    aiOver: { ht: 'Pa gen pri nan bidjè sa a pou kounye a. Men pi bon mache nou jwenn:', en: 'Nothing within that budget right now. Here are the cheapest we found:', fr: 'Rien dans ce budget pour l’instant. Voici les moins chers trouvés :', es: 'Nada dentro de ese presupuesto ahora. Estos son los más baratos:', pt: 'Nada dentro desse orçamento agora. Estes são os mais baratos:' },
+    aiNoP: { ht: 'Nou poko gen pri pou wout sa a. Peze pou chèche pri jodi a.', en: 'No prices for this route yet. Tap to search today’s prices.', fr: 'Pas encore de prix pour ce trajet. Touchez pour chercher les prix du jour.', es: 'Aún no hay precios para esta ruta. Toca para buscar los de hoy.', pt: 'Ainda sem preços para esta rota. Toque para buscar os de hoje.' },
+    aiNote: { ht: 'Pri "apati" dapre rechèch resan; rechèch la montre pri jodi a. AI a ka fè erè, tcheke detay yo.', en: '"From" prices seen in recent searches; the search shows today’s price. AI can make mistakes, check the details.', fr: 'Prix « dès » vus dans des recherches récentes ; la recherche affiche le prix du jour. L’IA peut se tromper, vérifiez.', es: 'Precios "desde" de búsquedas recientes; la búsqueda muestra el precio de hoy. La IA puede equivocarse, revisa.', pt: 'Preços "a partir de" de buscas recentes; a busca mostra o preço de hoje. A IA pode errar, confira.' },
+    aiSearch: { ht: 'Chèche vòl sa a', en: 'Search this flight', fr: 'Chercher ce vol', es: 'Buscar este vuelo', pt: 'Buscar este voo' },
+    aiHotels: { ht: 'Otèl nan', en: 'Hotels in', fr: 'Hôtels à', es: 'Hoteles en', pt: 'Hotéis em' },
+    aiCars: { ht: 'Lwe machin nan', en: 'Car rental in', fr: 'Location de voiture à', es: 'Alquiler de auto en', pt: 'Aluguel de carro em' },
+    alB: { ht: '🔔 Avèti m lè pri a bese', en: '🔔 Alert me when the price drops', fr: '🔔 M’alerter si le prix baisse', es: '🔔 Avísame si baja el precio', pt: '🔔 Avise-me se o preço baixar' },
+    alT: { ht: 'Alèt pri', en: 'Price alert', fr: 'Alerte prix', es: 'Alerta de precio', pt: 'Alerta de preço' },
+    alSub: { ht: 'N ap voye yon mesaj ba ou sèlman lè pri vòl sa a bese.', en: 'We only message you when this flight gets cheaper.', fr: 'Nous vous écrivons seulement quand ce vol devient moins cher.', es: 'Solo te escribimos cuando este vuelo baje de precio.', pt: 'Só escrevemos quando este voo ficar mais barato.' },
+    alEmail: { ht: 'Imèl', en: 'Email', fr: 'E-mail', es: 'Correo', pt: 'E-mail' },
+    alWa: { ht: 'WhatsApp (si ou vle)', en: 'WhatsApp (optional)', fr: 'WhatsApp (facultatif)', es: 'WhatsApp (opcional)', pt: 'WhatsApp (opcional)' },
+    alCons: { ht: 'Mwen dakò resevwa alèt pri pou vòl sa a. Mwen ka kanpe l nenpòt ki lè.', en: 'I agree to receive price alerts for this flight. I can stop them any time.', fr: 'J’accepte de recevoir des alertes prix pour ce vol. Je peux les arrêter à tout moment.', es: 'Acepto recibir alertas de precio para este vuelo. Puedo detenerlas cuando quiera.', pt: 'Aceito receber alertas de preço deste voo. Posso parar quando quiser.' },
+    alGo: { ht: 'Mete alèt la', en: 'Set alert', fr: 'Créer l’alerte', es: 'Crear alerta', pt: 'Criar alerta' },
+    alNeed: { ht: 'Mete yon imèl oswa yon nimewo WhatsApp.', en: 'Enter an email or a WhatsApp number.', fr: 'Indiquez un e-mail ou un numéro WhatsApp.', es: 'Indica un correo o un número de WhatsApp.', pt: 'Informe um e-mail ou um número de WhatsApp.' },
+    alNeedC: { ht: 'Tcheke kaz konsantman an.', en: 'Please tick the consent box.', fr: 'Cochez la case de consentement.', es: 'Marca la casilla de consentimiento.', pt: 'Marque a caixa de consentimento.' },
+    alOk: { ht: '✅ Alèt la anrejistre. N ap ekri ou lè pri a bese.', en: '✅ Alert set. We will write when the price drops.', fr: '✅ Alerte créée. Nous vous écrirons quand le prix baissera.', es: '✅ Alerta creada. Te escribiremos cuando baje el precio.', pt: '✅ Alerta criado. Escreveremos quando o preço baixar.' },
+    alMax: { ht: 'Ou gen 5 alèt deja. Kanpe youn anvan.', en: 'You already have 5 alerts. Stop one first.', fr: 'Vous avez déjà 5 alertes. Arrêtez-en une d’abord.', es: 'Ya tienes 5 alertas. Detén una primero.', pt: 'Você já tem 5 alertas. Pare um antes.' },
+    alErr: { ht: 'Pa t ka anrejistre alèt la. Eseye ankò.', en: 'Could not save the alert. Try again.', fr: 'Impossible d’enregistrer l’alerte. Réessayez.', es: 'No se pudo guardar la alerta. Inténtalo de nuevo.', pt: 'Não foi possível salvar o alerta. Tente de novo.' },
+    alSee: { ht: 'Gade vòl yo', en: 'See flights', fr: 'Voir les vols', es: 'Ver vuelos', pt: 'Ver voos' },
+    alStop: { ht: 'Kanpe alèt la', en: 'Stop alert', fr: 'Arrêter l’alerte', es: 'Detener alerta', pt: 'Parar alerta' },
+    alStopped: { ht: 'Alèt la kanpe. Ou p ap resevwa lòt mesaj.', en: 'Alert stopped. You will not get more messages.', fr: 'Alerte arrêtée. Vous ne recevrez plus de messages.', es: 'Alerta detenida. No recibirás más mensajes.', pt: 'Alerta parado. Você não receberá mais mensagens.' },
+    alGone: { ht: 'Nou pa jwenn alèt sa a.', en: 'We could not find this alert.', fr: 'Alerte introuvable.', es: 'No encontramos esta alerta.', pt: 'Alerta não encontrado.' },
+    alNow: { ht: 'Kounye a apati', en: 'Now from', fr: 'Actuellement dès', es: 'Ahora desde', pt: 'Agora a partir de' },
     needFrom: { ht: 'Chwazi ayewopò depa a nan lis la.', en: 'Choose the departure airport from the list.', fr: 'Choisissez l’aéroport de départ dans la liste.', es: 'Elige el aeropuerto de salida de la lista.', pt: 'Escolha o aeroporto de partida na lista.' },
     needTo: { ht: 'Chwazi ayewopò destinasyon an nan lis la.', en: 'Choose the destination airport from the list.', fr: 'Choisissez l’aéroport d’arrivée dans la liste.', es: 'Elige el aeropuerto de destino de la lista.', pt: 'Escolha o aeroporto de destino na lista.' },
     needDate: { ht: 'Chwazi dat yo.', en: 'Choose your dates.', fr: 'Choisissez vos dates.', es: 'Elige tus fechas.', pt: 'Escolha as datas.' },
@@ -565,8 +625,10 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
       var cls = (x ? (x.price <= lo ? 'lo' : (x.price <= hi ? 'mid' : '')) : 'na') + (ds === best ? ' best' : '') + (ds === sel ? ' sel' : '');
       h += '<button type="button" class="' + cls + '" data-day="' + ds + '"' + (past ? ' disabled' : '') + '><b>' + k + '</b><small>' + (x ? '$' + x.price : '·') + '</small></button>';
     }
-    h += '</div>' + (prices.length ? '' : '<div class="cal-sub" style="margin-top:6px">' + esc(t('calNone')) + '</div>') + '<div class="cmp" id="cmp"></div>';
+    h += '</div>' + (prices.length ? '' : '<div class="cal-sub" style="margin-top:6px">' + esc(t('calNone')) + '</div>') + '<div class="cmp" id="cmp"></div>' +
+      '<button type="button" class="alert-b" id="alB">' + esc(t('alB')) + '</button>';
     box.innerHTML = h; box.hidden = false;
+    $('alB').onclick = function () { alertSheet(o, d, m, j.cheapest ? j.cheapest.price : 0); };
     box.querySelectorAll('[data-mv]').forEach(function (b) { b.onclick = function () { CAL.month = monthAdd(CAL.month, +b.getAttribute('data-mv')); drawCal(); }; });
     box.querySelectorAll('[data-day]').forEach(function (b) {
       b.onclick = function () {
@@ -597,6 +659,115 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
           b.onclick = function () { $('fFrom').value = airLabel(b.getAttribute('data-o')); $('fTo').value = airLabel(b.getAttribute('data-d')); keep(); drawCal(); };
         });
       }).catch(function () {});
+  }
+  /* ═══ TOUPATOU AI + PRICE ALERTS (10 Dec 2026, $10 milestone) ═══════════════════════════════════════════════
+     AI: the sentence goes to our server; the model returns only the intent + a short reply, and the server attaches
+     real "from" prices. Every card here just fills the normal search form - the customer still sees live prices. */
+  var AI = { prev: null, busy: false };
+  function fillTrip(cat, o, d, date, endDate, where, travelers) {
+    var P = store.get('tp_last', {});
+    if (o) P.from = airLabel(o); if (d) P.to = airLabel(d); if (where) P.where = where;
+    if (date) P.start = date; if (endDate !== undefined) P.end = endDate || '';
+    store.set('tp_last', P);
+    if (cat === 'flights') TRIP = endDate ? 'round' : 'oneway';
+    CUR = cat; if (date) CAL.month = date.slice(0, 7);
+    drawTabs(); drawForm();
+    if (travelers && $('fAdults')) $('fAdults').value = String(Math.min(9, Math.max(1, travelers)));
+    $('search').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function dayLbl(d) { try { return new Date(d + 'T12:00:00Z').toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }); } catch (e) { return d; } }
+  function drawAiIntro() {
+    if (!$('aiQ')) return;
+    $('aiQ').placeholder = t('aiPh');
+    $('aiEx').innerHTML = ['aiEx1', 'aiEx2', 'aiEx3'].map(function (k) { return '<button type="button">' + esc(t(k)) + '</button>'; }).join('');
+    $('aiEx').querySelectorAll('button').forEach(function (b) { b.onclick = function () { $('aiQ').value = b.textContent; askAi(); }; });
+  }
+  function askAi() {
+    var q = String($('aiQ').value || '').trim(); if (!q || AI.busy) return;
+    AI.busy = true; $('aiGo').disabled = true; $('aiOut').innerHTML = '<div class="ai-msg">' + esc(t('aiWait')) + '</div>';
+    fetch(API + '/api/toupatou/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: q, lang: LANG, prev: AI.prev }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, s: r.status, j: j }; }); })
+      .then(function (x) { if (!x.ok) throw x.s; AI.prev = x.j.intent; renderAi(x.j); })
+      .catch(function (s) { $('aiOut').innerHTML = '<div class="ai-msg q">' + esc(t(s === 429 ? 'aiSlow' : 'aiFail')) + '</div>'; })
+      .then(function () { AI.busy = false; $('aiGo').disabled = false; });
+  }
+  function renderAi(j) {
+    var it = j.intent || {}, h = '';
+    if (j.reply) h += '<div class="ai-msg">' + esc(j.reply) + '</div>';
+    if (j.clarify) h += '<div class="ai-msg q">' + esc(j.clarify) + '</div>';
+    var opts = j.options || [], cmp = j.compare || [], back = it.trip_days ? it.trip_days : 0;
+    if (opts.length) {
+      if (j.prices === 'over_budget') h += '<div class="ai-msg q">' + esc(t('aiOver')) + '</div>';
+      h += '<div class="ai-opts">' + opts.map(function (o, i) {
+        return '<button type="button" class="ai-opt' + (i === 0 ? ' best' : '') + '" data-k="f" data-o="' + o.origin + '" data-d="' + o.destination + '" data-dt="' + o.date + '"><span><b>' + esc(o.origin + ' → ' + o.destination) + '</b><small>' +
+          esc(dayLbl(o.date)) + (o.transfers === 0 ? ' · ✈︎ direct' : '') + '</small></span><span class="pr">' + esc(t('from$')) + ' $' + o.price + '</span></button>';
+      }).join('') + '</div>';
+    } else if (it.origin_iata && it.destination_iata) {
+      h += '<div class="ai-opts"><button type="button" class="ai-opt" data-k="f" data-o="' + it.origin_iata + '" data-d="' + it.destination_iata + '" data-dt=""><span><b>' + esc(it.origin_iata + ' → ' + it.destination_iata) + '</b><small>' + esc(t('aiNoP')) + '</small></span><span class="pr">›</span></button></div>';
+    }
+    var alt = cmp.filter(function (c) { return !(c.origin === it.origin_iata && c.destination === it.destination_iata); });
+    if (alt.length && opts.length) {
+      h += '<div style="margin-top:10px;font-weight:800;font-size:.86rem;color:var(--ink)">✈️ ' + esc(t('cmpT')) + '</div><div class="ai-opts">' + alt.slice(0, 3).map(function (c) {
+        return '<button type="button" class="ai-opt" data-k="f" data-o="' + c.origin + '" data-d="' + c.destination + '" data-dt="' + (c.date || '') + '"><span><b>' + esc(c.origin + ' → ' + c.destination) + '</b><small>' + (c.date ? esc(dayLbl(c.date)) : '') + '</small></span><span class="pr">' + esc(t('from$')) + ' $' + c.price + '</span></button>';
+      }).join('') + '</div>';
+    }
+    var w = it.wants || [], place = it.destination_name || '';
+    if (place && (w.indexOf('hotels') >= 0 || w.indexOf('cars') >= 0)) {
+      h += '<div class="ai-opts">' + (w.indexOf('hotels') >= 0 ? '<button type="button" class="ai-opt" data-k="h"><span><b>🏨 ' + esc(t('aiHotels') + ' ' + place) + '</b></span><span class="pr">›</span></button>' : '') +
+        (w.indexOf('cars') >= 0 ? '<button type="button" class="ai-opt" data-k="c"><span><b>🚗 ' + esc(t('aiCars') + ' ' + place) + '</b></span><span class="pr">›</span></button>' : '') + '</div>';
+    }
+    if (opts.length) h += '<div class="ai-note">' + esc(t('aiNote')) + '</div>';
+    $('aiOut').innerHTML = h;
+    $('aiOut').querySelectorAll('[data-k]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-k'), dt = b.getAttribute('data-dt') || '', first = opts[0] ? opts[0].date : '';
+        if (k === 'f') fillTrip('flights', b.getAttribute('data-o'), b.getAttribute('data-d'), dt || (it.month ? it.month + '-01' : ''), (dt && back) ? plus(dt, back) : '', '', it.travelers);
+        else fillTrip(k === 'h' ? 'hotels' : 'cars', '', '', first, first && back ? plus(first, back) : (first ? plus(first, 3) : ''), place, it.travelers);
+      };
+    });
+  }
+  $('aiGo').onclick = askAi;
+  $('aiQ').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); askAi(); } });
+
+  /* price-drop alert: sign up (from the calendar) and the link in every alert message (?alert=id.token) */
+  function alertSheet(o, d, m, price) {
+    var w = sheet(t('alT'), '<p class="empty" style="margin-top:6px">' + esc(o + ' → ' + d) + ' · ' + esc(new Date(m + '-15T12:00:00Z').toLocaleDateString(loc(), { month: 'long', year: 'numeric', timeZone: 'UTC' })) +
+      (price ? ' · ' + esc(t('alNow')) + ' $' + price : '') + '</p><p style="font-size:.88rem;color:var(--text);margin-top:6px">' + esc(t('alSub')) + '</p>' +
+      '<label class="fld"><span>' + esc(t('alEmail')) + '</span><input id="alE" type="email" inputmode="email" autocomplete="email"></label>' +
+      '<label class="fld"><span>' + esc(t('alWa')) + '</span><input id="alP" type="tel" inputmode="tel" autocomplete="tel" placeholder="+509 …"></label>' +
+      '<label class="cons"><input id="alC" type="checkbox"><span>' + esc(t('alCons')) + '</span></label><div class="err" id="alErr"></div>' +
+      '<button type="button" class="bt" id="alGo">' + esc(t('alGo')) + '</button>');
+    var P = store.get('tp_contact', {}); if (P.e) w.querySelector('#alE').value = P.e; if (P.p) w.querySelector('#alP').value = P.p;
+    w.querySelector('#alGo').onclick = function () {
+      var e = w.querySelector('#alE').value.trim(), ph = w.querySelector('#alP').value.trim(), er = w.querySelector('#alErr'), b = this;
+      if (!e && !ph) { er.textContent = t('alNeed'); return; } if (!w.querySelector('#alC').checked) { er.textContent = t('alNeedC'); return; }
+      b.disabled = true; er.textContent = '';
+      fetch(API + '/api/toupatou/alerts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ origin: o, destination: d, month: m, email: e, phone: ph, lang: LANG, consent: true }) })
+        .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (!x.ok) { b.disabled = false; er.textContent = t(x.j && x.j.error === 'too_many_alerts' ? 'alMax' : (x.j && x.j.error === 'contact_required' ? 'alNeed' : 'alErr')); return; }
+          store.set('tp_contact', { e: e, p: ph });
+          var A = store.get('tp_alerts', []); A.unshift({ k: x.j.key, r: o + '-' + d, m: m }); store.set('tp_alerts', A.slice(0, 10));
+          w.querySelector('div').innerHTML = '<button class="x" aria-label="×">×</button><h3>' + esc(t('alT')) + '</h3><p style="margin-top:12px;font-size:.95rem">' + esc(t('alOk')) + '</p>';
+        }).catch(function () { b.disabled = false; er.textContent = t('alErr'); });
+    };
+  }
+  function openAlertLink() {
+    var k = new URLSearchParams(location.search).get('alert'); if (!k || k.indexOf('.') < 0) return;
+    var id = k.split('.')[0], tk = k.split('.')[1];
+    fetch(API + '/api/toupatou/alerts/' + encodeURIComponent(id) + '?t=' + encodeURIComponent(tk)).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) { sheet(t('alT'), '<p class="empty">' + esc(t('alGone')) + '</p>'); return; }
+      var a = j.alert;
+      var w = sheet(t('alT'), '<p class="empty" style="margin-top:6px">' + esc(a.origin + ' → ' + a.destination) + ' · ' + esc(new Date(a.month + '-15T12:00:00Z').toLocaleDateString(loc(), { month: 'long', year: 'numeric', timeZone: 'UTC' })) + '</p>' +
+        (a.lastPrice ? '<p style="font-size:1.1rem;font-weight:800;margin-top:8px">' + esc(t('alNow')) + ' $' + a.lastPrice + '</p>' : '') +
+        '<button type="button" class="bt" id="alSee">' + esc(t('alSee')) + '</button>' + (a.active ? '<button type="button" class="bt alt" id="alStop">' + esc(t('alStop')) + '</button>' : '<p class="empty">' + esc(t('alStopped')) + '</p>'));
+      w.querySelector('#alSee').onclick = function () { w.remove(); fillTrip('flights', a.origin, a.destination, '', '', '', 0); CAL.month = a.month; drawCal(); };
+      var st = w.querySelector('#alStop'); if (st) st.onclick = function () {
+        st.disabled = true;
+        fetch(API + '/api/toupatou/alerts/' + encodeURIComponent(id) + '/stop', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t: tk }) })
+          .then(function (r) { if (r.ok) st.outerHTML = '<p class="empty">' + esc(t('alStopped')) + '</p>'; else st.disabled = false; }).catch(function () { st.disabled = false; });
+      };
+    }).catch(function () {});
   }
   /* open the provider's search. Synchronous window.open in the tap (phones block pop-ups opened later). */
   $('go').onclick = function () {
@@ -688,10 +859,11 @@ footer b{color:#fff;font-size:1.05rem}footer .links{display:flex;flex-wrap:wrap;
   function applyLang() {
     document.documentElement.lang = LANG;
     document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
-    $('lang').value = LANG; drawTabs(); drawForm(); drawDests(); drawSvc(); drawPartners();
+    $('lang').value = LANG; drawTabs(); drawForm(); drawDests(); drawSvc(); drawPartners(); drawAiIntro();
   }
   $('lang').onchange = function () { keep(); LANG = this.value; try { localStorage.setItem('tp_lang', LANG); } catch (e) {} applyLang(); };
   applyLang();
+  openAlertLink();
   /* approved partners from Jennifer's console (same list as Tikè Lakay; only ON + with a link) */
   fetch(API + '/api/partners?site=toupatou').then(function (r) { return r.json(); }).then(function (d) {
     PARTNERS = (d && d.partners) || []; keep(); drawForm(); drawPartners();
