@@ -860,7 +860,8 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
      record the payout amount, status, date, and confirmation reference in her existing console."
      PARTNERS: a partner shows on tikelakay.com (homepage tile + event/ticket pages abroad) only while it is ON with a link.
      PAYOUTS: what each organizer is owed (ticket prices, after any Ajan 30%) and what has been recorded as sent. */
-  var PCAT = { hotels: '🏨 Otèl', travel: '🌍 Vwayaj (jeneral)', flights: '✈️ Vòl', packages: '🧳 Pake vwayaj', rides: '🚗 Transpò', dining: '🍽️ Restoran', experiences: '🧭 Aktivite', entertainment: '🎤 Konsè/Espò', training: '🎓 Kou sou entènèt', shopping: '🛍️ Makèt', car_rental: '🚙 Lwe machin' };
+  var PCAT = { hotels: '🏨 Otèl', travel: '🌍 Vwayaj (jeneral)', flights: '✈️ Vòl', packages: '🧳 Pake vwayaj', rides: '🚗 Transpò', dining: '🍽️ Restoran', experiences: '🧭 Aktivite', entertainment: '🎤 Konsè/Espò', training: '🎓 Kou sou entènèt', shopping: '🛍️ Makèt', car_rental: '🚙 Lwe machin',
+    lux_jets: '◆ Liks · Jèt prive', lux_heli: '◆ Liks · Elikoptè', lux_cars: '◆ Liks · Machin egzotik', lux_villas: '◆ Liks · Vila', lux_yachts: '◆ Liks · Yot', lux_estate: '◆ Liks · Imobilye', lux_vip: '◆ Liks · VIP', lux_concierge: '◆ Liks · Konsyèj' };
   function m2(n, c){ return (c === 'USD' ? 'USD ' : 'HTG ') + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: c === 'USD' ? 2 : 0, maximumFractionDigits: 2 }); }
   function loadTike(){
     $('counts').textContent = '';
@@ -894,7 +895,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
               '<textarea id="tpCity' + i + '" rows="3" style="width:100%;margin-top:4px;font-family:monospace;font-size:.8rem">' + esc(Object.keys(p.cities || {}).map(function(k){ return k + ' = ' + p.cities[k]; }).join('\n')) + '</textarea>' +
               '<div style="font-size:.78rem;color:#64748B;margin-top:8px">Parèt sou (pa koche anyen = toude):</div>' +
               ['tikelakay', 'toupatou'].map(function(st){ return '<label style="display:inline-flex;gap:4px;align-items:center;font-size:.82rem;margin:4px 12px 0 0"><input type="checkbox" class="tpSite' + i + '" data-s="' + st + '" style="width:18px;height:18px;min-width:0;flex:none;padding:0;margin:0"' + ((p.sites || []).indexOf(st) >= 0 ? ' checked' : '') + '>' + (st === 'tikelakay' ? 'Tikè Lakay' : 'TouPaTou') + '</label>'; }).join('') +
-              '<div style="font-size:.78rem;color:#64748B;margin-top:8px">Lyen rechèch TouPaTou (opsyonèl, sèlman si patnè a ba w youn), youn pa liy: <span class="mono">flights = https://…{from}…{to}…{start}</span>. Mo yo: {from} {to} {where} {start} {end} {adults}</div>' +
+              '<div style="font-size:.78rem;color:#64748B;margin-top:8px">Lyen rechèch TouPaTou (opsyonèl, sèlman si patnè a ba w youn), youn pa liy: <span class="mono">flights = https://…{from}…{to}…{start}</span>. Pou TouPaTou Liks: yon lyen pa kategori, egz: <span class="mono">lux_jets = https://…</span>. Mo yo: {from} {to} {where} {start} {end} {adults}</div>' +
               '<textarea id="tpTpl' + i + '" rows="2" style="width:100%;margin-top:4px;font-family:monospace;font-size:.78rem">' + esc(Object.keys(p.templates || {}).map(function(k){ return k + ' = ' + p.templates[k]; }).join('\n')) + '</textarea>' +
               '<div style="font-size:.78rem;color:#64748B;margin-top:4px">Peyi (vid = tout peyi), egz: <span class="mono">US, CA</span></div>' +
               '<input id="tpCt' + i + '" type="text" value="' + esc((p.countries || []).join(', ')) + '" style="width:100%;margin-top:4px">' +
