@@ -87,7 +87,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </head>
 <body>
 <div class="flag"></div>
-<div class="top"><div class="w" style="padding:0"><b>Chofè MsouWout — Konsòl</b><small>Verifye dokiman chofè yo, apwouve oswa rejte, epi mete Ajan ki rekrite yo. Sa w fè isit la ale touswit sou MsouWout.</small></div></div>
+<div class="top"><div class="w" style="padding:0"><b>Chofè MsouWout — Konsòl</b><small>Verifye dokiman chofè yo, apwouve oswa rejte, epi mete Ajan ki rekrite yo. Sa w fè isit la ale touswit sou MsouWout.</small><a href="msw-admin.html" style="display:inline-block;margin-top:8px;background:#fff;color:#00209F;font-weight:800;font-size:.82rem;padding:7px 12px;border-radius:10px;text-decoration:none">💰 Pri · 🤝 Patnè · 📊 Rapò MsouWout →</a></div></div>
 
 <div class="w">
   <div class="box" id="gate">
@@ -428,6 +428,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         : '<div class="ajan no">⚠️ Pa gen Ajan' + (d.referral_typed ? ' (li te tape "' + esc(d.referral_typed) + '", pa verifye)' : '') + '</div>';
       return '<div class="dr" id="d' + i + '"><div class="n">' + esc(d.full_name) + (facts(d).assist ? '<span class="st oas">🟠 ENSKRI — OAVCT POKO REGLE</span>' : '<span class="st ' + esc(d.status) + '">' + esc(d.status.toUpperCase()) + '</span>') + '</div>' +
         '<div class="meta">📞 <b>' + esc(d.phone) + '</b> · ' + esc(VEH[d.vehicle_type] || d.vehicle_type) + ' · ' + esc(SVC[d.preferred_service] || '') + '<br>' +
+        '🏷️ Kategori: <b>' + esc(catsOf(d).map(function(c){ return CATL[c]; }).join(' · ')) + '</b><br>' +
         '🏙️ ' + esc(d.city || '—') + ' · 🗓️ ' + esc(fmt(d.created_at)) + '<br>' +
         '🚘 ' + esc([d.vehicle_make, d.vehicle_model, d.vehicle_year, d.vehicle_color].filter(Boolean).join(' · ')) + ' · Plak <b>' + esc(d.license_plate || '—') + '</b><br>' +
         '🪪 Lisans <b>' + esc(d.license_number || '—') + '</b> · OAVCT <b>' + esc(d.oavct_number || '—') + '</b>' + (d.oavct_expiry ? ' (jiska ' + esc(String(d.oavct_expiry).slice(0, 10)) + ')' : '') +
@@ -443,6 +444,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
           (d.status === 'pending' ? '<button class="btn o" data-a="fix" data-i="' + i + '">🔧 Mande korije</button>' : '') +
           (d.status !== 'approved' ? '<button class="btn o" data-a="oavct" data-i="' + i + '">📅 Dat OAVCT</button>' : '') +
           '<button class="btn o" data-a="edit" data-i="' + i + '">✏️ Modifye</button>' +
+          '<button class="btn o" data-a="cats" data-i="' + i + '">🏷️ Kategori</button>' +
           (d.status === 'rejected' ? '<button class="btn o" data-a="reopen" data-i="' + i + '">↩️ Remete an atant</button>' : '') +
           '<button class="btn o" data-a="hist" data-i="' + i + '">🕘 Istwa</button>' +
           '<button class="btn o" data-a="pinreset" data-i="' + i + '">🔑 Li bliye PIN li</button>' +
@@ -489,8 +491,38 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         .catch(function(e){ say(i, e.message, false); }); };
     f.click();
   }
+  /* ═══ APPROVED CATEGORIES (Dec 2026) - Moto · Machin · Premium · Blende ═══
+     Same rule as the server (services/categories.js): nothing set = what his vehicle is. */
+  var CATL = { moto: '🏍️ Moto', car: '🚗 Machin', premium: '🚙 Premium', blende: '🛡️ Blende' };
+  function vehClass(d){ var v = String(d.vehicle_type || '').toLowerCase();
+    if (/^(moto|motorcycle|motocyclette|mototaxi|motto|motor)$/.test(v)) return 'moto';
+    if (/^(car|machin|voiture|auto|automobile|suv)$/.test(v)) return 'car'; return ''; }
+  function catsOf(d){ var c = (d.vehicle_categories || []).filter(function(x){ return CATL[x]; }); if (c.length) return c;
+    var v = vehClass(d); return v ? [v] : ['moto', 'car']; }
   function act(i, a, btn){
     var d = drivers[i], p = $('p' + i);
+    if (a === 'cats') {
+      if (p.classList.contains('open') && p.getAttribute('data-k') === 'cats') { p.classList.remove('open'); return; }
+      p.setAttribute('data-k', 'cats'); p.classList.add('open');
+      var cur = catsOf(d), v = vehClass(d);
+      var allowed = v === 'moto' ? ['moto'] : (v === 'car' ? ['car', 'premium', 'blende'] : ['moto', 'car', 'premium', 'blende']);
+      p.innerHTML = '<div class="meta" style="margin-bottom:6px">Ki kous <b>' + esc(d.full_name) + '</b> gen dwa pran? (Se ou ki deside; chofè a pa ka chanje sa.)' +
+        (v === 'moto' ? '<br>Yon moto ka fè kous Moto sèlman.' : '') + '</div>' +
+        allowed.map(function(c){ return '<label style="display:flex;align-items:flex-start;gap:10px;margin:8px 0;padding:8px 10px;border:1px solid #E2E8F0;border-radius:10px;cursor:pointer"><input type="checkbox" data-cat="' + c + '"' + (cur.indexOf(c) >= 0 ? ' checked' : '') + ' style="width:22px;height:22px;min-height:0;flex:0 0 auto;margin-top:1px"><span style="flex:1"><b>' + CATL[c] + '</b>' +
+          (c === 'premium' ? '<br><span class="meta">SUV / machin pi bon kalite: verifye foto machin nan</span>' : '') +
+          (c === 'blende' ? '<br><span class="meta">Machin blende: sètifika obligatwa. Poko louvri pou piblik la.</span>' : '') + '</span></label>'; }).join('') +
+        '<button class="btn g" data-save-cats="1">💾 Anrejistre kategori yo</button>';
+      p.querySelector('[data-save-cats]').onclick = function(){
+        var pick = Array.prototype.slice.call(p.querySelectorAll('input[data-cat]:checked')).map(function(x){ return x.getAttribute('data-cat'); });
+        if (!pick.length) { say(i, 'Chwazi omwen yon kategori.', false); return; }
+        if (pick.indexOf('blende') >= 0 && !confirm('Bay ' + d.full_name + ' kategori BLENDE?\n\nSe sèlman si machin nan blende vre epi ou gen sètifika a.')) return;
+        this.disabled = true;
+        req('POST', '/api/agents/admin/drivers/' + d.id + '/categories', { by: who, categories: pick }).then(function(x){
+          d.vehicle_categories = x.categories; say(i, '✅ Kategori: ' + x.categories.map(function(c){ return CATL[c]; }).join(' · '), true); p.classList.remove('open'); setTimeout(load, 700);
+        }).catch(function(e){ say(i, e.data && e.data.error === 'vehicle_mismatch' ? 'Kategori sa yo pa mache ak machin li (moto ↔ machin).' : e.message, false); });
+      };
+      return;
+    }
     /* 7 Nov 2026: a driver who forgot his PIN (or is blocked "Twòp esè") - cleared here, he chooses a new one himself */
     if (a === 'pinreset') {
       if (!confirm('Efase PIN ' + d.full_name + '?\n\nLi debloke touswit. Lè l konekte ak nimewo telefòn li, l ap chwazi yon NOUVO PIN 4 chif li menm.\n\n⚠️ VERIFYE IDANTITE L ANVAN: chofè a la devan w ak pyès idantite li, OSWA ou rele l sou nimewo telefòn ki nan dosye a (' + d.phone + '), pa sou yon lòt nimewo yo ba w.')) return;
