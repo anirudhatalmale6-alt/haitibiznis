@@ -434,7 +434,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
         '🪪 Lisans <b>' + esc(d.license_number || '—') + '</b> · OAVCT <b>' + esc(d.oavct_number || '—') + '</b>' + (d.oavct_expiry ? ' (jiska ' + esc(String(d.oavct_expiry).slice(0, 10)) + ')' : '') +
         (d.oavct_expiry && String(d.oavct_expiry).slice(0, 10) < new Date().toISOString().slice(0, 10) ? ' <b style="color:#A30F27">⚠️ OAVCT EKSPIRE</b>' : '') + '<br>' +
         (reqMiss(d).length ? '<b style="color:#A30F27">📎 ' + d.doc_count + ' dokiman: ENKONPLÈ, manke ' + reqMiss(d).map(function(t){ return DL[t] || t; }).join(', ') + ' (fòk gen 4: foto figi, lisans, OAVCT, machin · ID opsyonèl)</b>' : '📎 ' + d.doc_count + ' dokiman') + (d.reviewed_by ? '<br>✍️ ' + esc(String(d.reviewed_by).replace(/^console:/, '')) + ' · ' + esc(fmt(d.reviewed_at)) : '') +
-        (d.rejection_reason && d.status !== 'approved' ? '<br>📝 ' + esc(d.rejection_reason) : '') + '</div>' + issues(d) + aj +
+        (d.rejection_reason && d.status !== 'approved' ? '<br>📝 ' + esc(d.rejection_reason) : '') + '</div>' + issues(d) + aj + appLine(d) +
         welLine(d) +
         (d.fix_docs && d.fix_docs.length ? '<div class="fixb">🔧 Ap tann korije: ' + d.fix_docs.map(function(t){ return esc(DL[t] || t); }).join(', ') + (d.fix_note ? ' — ' + esc(d.fix_note) : '') + '</div>' : '') +
         '<div class="acts">' +
@@ -497,6 +497,13 @@ td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
   function vehClass(d){ var v = String(d.vehicle_type || '').toLowerCase();
     if (/^(moto|motorcycle|motocyclette|mototaxi|motto|motor)$/.test(v)) return 'moto';
     if (/^(car|machin|voiture|auto|automobile|suv)$/.test(v)) return 'car'; return ''; }
+  /* 16 Dec 2026 (Jeffery): which app the driver signs in with. An app older than 1.1.5 has NO "go online" button -
+     call or WhatsApp him to update it from the Play Store. */
+  function appLine(d){
+    if (d.app_outdated_at) return '<div class="fixb" style="background:#FFF1F2;border-color:#FDA4AF;color:#9F1239">📱 APP FIN VYE (dènye fwa ' + esc(fmt(d.app_outdated_at)) + '): li pa gen bouton "Disponib". Rele l pou l mete MsouWout ajou nan Play Store.</div>';
+    if (d.app_version) return '<div style="font-size:.78rem;color:#64748B;margin-top:4px">📱 App MsouWout ' + esc(d.app_version) + (d.app_seen_at ? ' · ' + esc(fmt(d.app_seen_at)) : '') + '</div>';
+    return '';
+  }
   function catsOf(d){ var c = (d.vehicle_categories || []).filter(function(x){ return CATL[x]; }); if (c.length) return c;
     var v = vehClass(d); return v ? [v] : ['moto', 'car']; }
   function act(i, a, btn){
